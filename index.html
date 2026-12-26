@@ -6,7 +6,7 @@
   <title>Kapil Furniture — Handcrafted Luxury & Solid Wood Interiors</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -33,6 +33,8 @@
   <style>
     html { scroll-behavior: smooth; }
     body { background-color: #FAF8F5; color: #2C1E16; font-family: 'Inter', sans-serif; }
+    body.lang-ne { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+    body.lang-ne .font-serif { font-family: 'Noto Sans Devanagari', 'Playfair Display', serif; }
     .font-serif { font-family: 'Playfair Display', Georgia, serif; }
     .drawer-transition { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     .fade-in { animation: fadeIn 0.35s ease-out; }
@@ -48,7 +50,7 @@
 
   <!-- Announcement Bar -->
   <div class="bg-walnut text-alabaster text-xs tracking-widest uppercase py-2.5 px-4 text-center">
-    <span>Complimentary White-Glove Delivery & Assembly on Orders Above ₹45,000 &nbsp;|&nbsp; Bespoke Customization Available</span>
+    <span data-i18n="announcement">Complimentary White-Glove Delivery & Assembly on Orders Above ₹45,000 &nbsp;|&nbsp; Bespoke Customization Available</span>
   </div>
 
   <!-- Sticky Navigation Header -->
@@ -67,10 +69,10 @@
 
       <!-- Desktop Nav -->
       <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-walnut/85">
-        <a href="#categories" class="hover:text-brass transition">Categories</a>
+        <a href="#categories" data-i18n="navCategories" class="hover:text-brass transition">Categories</a>
         <div class="relative group py-2">
           <a href="#catalog" class="hover:text-brass transition flex items-center gap-1">
-            Collections
+            <span data-i18n="navCollections">Collections</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
           </a>
           <div class="absolute left-0 top-full w-48 bg-white border border-sand shadow-xl rounded-sm py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
@@ -81,13 +83,18 @@
             <button onclick="quickFilter('Storage')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Storage & Consoles</button>
           </div>
         </div>
-        <a href="#heritage" class="hover:text-brass transition">Our Heritage</a>
-        <button onclick="openBookingModal()" class="hover:text-brass transition">Book Showroom</button>
-        <a href="#contact" class="hover:text-brass transition">Contact</a>
+        <a href="#heritage" data-i18n="navHeritage" class="hover:text-brass transition">Our Heritage</a>
+        <button onclick="openBookingModal()" data-i18n="navBookShowroom" class="hover:text-brass transition">Book Showroom</button>
+        <a href="#contact" data-i18n="navContact" class="hover:text-brass transition">Contact</a>
       </nav>
 
       <!-- Action Icons -->
-      <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Toggle -->
+        <div class="flex items-center border border-sand bg-cream rounded-sm p-0.5 text-[11px] font-medium" role="group" aria-label="Language selector">
+          <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-sm bg-walnut text-alabaster transition">EN</button>
+          <button id="lang-btn-ne" onclick="setLanguage('ne')" class="px-2 py-1 rounded-sm text-walnut hover:text-brass transition">नेपाली</button>
+        </div>
         <button onclick="toggleSearch()" aria-label="Search" class="p-2 text-walnut hover:text-brass transition rounded-full hover:bg-cream">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
@@ -99,12 +106,12 @@
 
         <button onclick="toggleCartDrawer()" aria-label="Shopping Cart" class="relative flex items-center gap-2 bg-walnut text-alabaster px-3.5 py-2 rounded-sm hover:bg-walnut-light transition text-sm font-medium">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-          <span class="hidden sm:inline">Cart</span>
+          <span class="hidden sm:inline" data-i18n="cartBtn">Cart</span>
           <span id="cart-count" class="bg-brass text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none">0</span>
         </button>
         <button onclick="openAdminPanel()" title="Backend Admin Panel" class="flex items-center gap-1.5 border border-brass/60 text-walnut hover:bg-brass hover:text-white px-3 py-2 rounded-sm transition text-xs uppercase tracking-wider font-medium">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-          <span class="hidden md:inline">Admin</span>
+          <span class="hidden md:inline" data-i18n="adminBtn">Admin</span>
         </button>
       </div>
     </div>
@@ -129,19 +136,19 @@
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="max-w-2xl fade-in">
-        <p class="text-brass text-xs sm:text-sm uppercase tracking-[0.28em] font-medium mb-4">Heirloom Craftsmanship Since 1985</p>
+        <p data-i18n="heroEyebrow" class="text-brass text-xs sm:text-sm uppercase tracking-[0.28em] font-medium mb-4">Heirloom Craftsmanship Since 1985</p>
         <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-alabaster font-semibold leading-tight mb-6">
-          Timeless Solid Wood Furniture for Refined Living
+          <span data-i18n="heroTitle">Timeless Solid Wood Furniture for Refined Living</span>
         </h1>
         <p class="text-alabaster/85 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
-          Hand-finished in seasoned Burma Teak, Sheesham, and American Walnut. Every piece is built to order by master artisans to anchor your home for generations.
+          <span data-i18n="heroSubtitle">Hand-finished in seasoned Burma Teak, Sheesham, and American Walnut. Every piece is built to order by master artisans to anchor your home for generations.</span>
         </p>
         <div class="flex flex-wrap gap-4">
           <a href="#catalog" class="bg-brass hover:bg-brass-hover text-white px-7 py-3.5 text-sm uppercase tracking-wider font-medium rounded-sm transition shadow-lg">
-            Explore Collection
+            <span data-i18n="heroCtaPrimary">Explore Collection</span>
           </a>
           <button onclick="openBookingModal()" class="border border-alabaster/70 hover:bg-alabaster hover:text-walnut text-alabaster px-7 py-3.5 text-sm uppercase tracking-wider font-medium rounded-sm transition">
-            Book Showroom Visit
+            <span data-i18n="heroCtaSecondary">Book Showroom Visit</span>
           </button>
         </div>
       </div>
@@ -152,10 +159,10 @@
   <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
       <div>
-        <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Curated Spaces</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut">Shop by Category</h2>
+        <p data-i18n="catEyebrow" class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Curated Spaces</p>
+        <h2 data-i18n="catTitle" class="font-serif text-3xl sm:text-4xl font-semibold text-walnut">Shop by Category</h2>
       </div>
-      <a href="#catalog" class="text-sm font-medium text-walnut hover:text-brass underline underline-offset-4 transition">View All Designs</a>
+      <a href="#catalog" data-i18n="viewAll" class="text-sm font-medium text-walnut hover:text-brass underline underline-offset-4 transition">View All Designs</a>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
@@ -201,9 +208,9 @@
   <section id="catalog" class="bg-cream border-y border-sand py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Signature Pieces</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut mb-3">Our Featured Collection</h2>
-        <p class="text-sm sm:text-base text-walnut/75">Filter by room, wood finish, or price to discover heirloom-grade designs ready for bespoke sizing.</p>
+        <p data-i18n="catalogEyebrow" class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Signature Pieces</p>
+        <h2 data-i18n="catalogTitle" class="font-serif text-3xl sm:text-4xl font-semibold text-walnut mb-3">Our Featured Collection</h2>
+        <p data-i18n="catalogSubtitle" class="text-sm sm:text-base text-walnut/75">Filter by room, wood finish, or price to discover heirloom-grade designs ready for bespoke sizing.</p>
       </div>
 
       <!-- Filter & Sort Bar -->
@@ -262,9 +269,7 @@
 
       <div class="pt-6 lg:pt-0">
         <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-3">Est. 1985 (2042 B.S.)</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut leading-tight mb-6">
-          Crafted by Hand, Built to Outlast Trends
-        </h2>
+        <h2 data-i18n="heritageTitle" class="font-serif text-3xl sm:text-4xl font-semibold text-walnut leading-tight mb-6">Crafted by Hand, Built to Outlast Trends</h2>
         <p class="text-walnut/80 leading-relaxed mb-5">
           Founded in 1985, Kapil Furniture began with a simple promise: never compromise on timber quality or joinery. Every plank of teak, sheesham, and walnut is kiln-dried to optimal moisture levels to prevent warping across seasonal shifts.
         </p>
@@ -464,7 +469,7 @@
   <div id="cart-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
   <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster z-50 shadow-2xl transform translate-x-full drawer-transition flex flex-col">
     <div class="p-5 border-b border-sand flex items-center justify-between">
-      <h3 class="font-serif text-xl font-semibold text-walnut">Your Cart</h3>
+      <h3 data-i18n="yourCart" class="font-serif text-xl font-semibold text-walnut">Your Cart</h3>
       <button onclick="toggleCartDrawer()" class="text-2xl text-walnut/70 hover:text-walnut leading-none">&times;</button>
     </div>
     <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
@@ -472,11 +477,11 @@
     </div>
     <div class="p-5 border-t border-sand bg-cream">
       <div class="flex justify-between items-center mb-4">
-        <span class="text-sm text-walnut/80 uppercase tracking-wider">Subtotal</span>
+        <span data-i18n="subtotal" class="text-sm text-walnut/80 uppercase tracking-wider">Subtotal</span>
         <span id="cart-subtotal" class="font-serif text-xl font-semibold text-walnut">₹0</span>
       </div>
       <button onclick="checkoutViaWhatsApp()" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-3.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
-        Complete Order on WhatsApp
+        <span data-i18n="checkoutWhatsApp">Complete Order on WhatsApp</span>
       </button>
     </div>
   </aside>
@@ -485,7 +490,7 @@
   <div id="wishlist-backdrop" onclick="toggleWishlistDrawer()" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
   <aside id="wishlist-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster z-50 shadow-2xl transform translate-x-full drawer-transition flex flex-col">
     <div class="p-5 border-b border-sand flex items-center justify-between">
-      <h3 class="font-serif text-xl font-semibold text-walnut">Saved Wishlist</h3>
+      <h3 data-i18n="savedWishlist" class="font-serif text-xl font-semibold text-walnut">Saved Wishlist</h3>
       <button onclick="toggleWishlistDrawer()" class="text-2xl text-walnut/70 hover:text-walnut leading-none">&times;</button>
     </div>
     <div id="wishlist-items" class="flex-1 overflow-y-auto p-5 space-y-4">
@@ -1127,9 +1132,95 @@
       showToast('Catalog reset to defaults');
     }
 
+
+    // === BILINGUAL SUPPORT (English default / Nepali) ===
+    const LANG_KEY = 'kapil_furniture_lang_v1';
+    let currentLang = localStorage.getItem(LANG_KEY) || 'en';
+
+    const I18N = {
+      en: {
+        announcement: 'Complimentary White-Glove Delivery & Assembly on Orders Above ₹45,000  |  Bespoke Customization Available',
+        navCategories: 'Categories',
+        navCollections: 'Collections',
+        navHeritage: 'Our Heritage',
+        navBookShowroom: 'Book Showroom',
+        navContact: 'Contact',
+        cartBtn: 'Cart',
+        adminBtn: 'Admin',
+        heroEyebrow: 'Heirloom Craftsmanship Since 1985',
+        heroTitle: 'Timeless Solid Wood Furniture for Refined Living',
+        heroSubtitle: 'Hand-finished in seasoned Burma Teak, Sheesham, and American Walnut. Every piece is built to order by master artisans to anchor your home for generations.',
+        heroCtaPrimary: 'Explore Collection',
+        heroCtaSecondary: 'Book Showroom Visit',
+        catEyebrow: 'Curated Spaces',
+        catTitle: 'Shop by Category',
+        viewAll: 'View All Designs',
+        catalogEyebrow: 'Signature Pieces',
+        catalogTitle: 'Our Featured Collection',
+        catalogSubtitle: 'Filter by room, wood finish, or price to discover heirloom-grade designs ready for bespoke sizing.',
+        heritageTitle: 'Crafted by Hand, Built to Outlast Trends',
+        yourCart: 'Your Cart',
+        savedWishlist: 'Saved Wishlist',
+        subtotal: 'Subtotal',
+        checkoutWhatsApp: 'Complete Order on WhatsApp'
+      },
+      ne: {
+        announcement: '₹४५,००० भन्दा माथिको अर्डरमा निःशुल्क डेलिभरी तथा एसेम्बली  |  इच्छाअनुसार कस्टम डिजाइन उपलब्ध',
+        navCategories: 'श्रेणीहरू',
+        navCollections: 'सङ्ग्रह',
+        navHeritage: 'हाम्रो इतिहास',
+        navBookShowroom: 'शोरुम बुक गर्नुहोस्',
+        navContact: 'सम्पर्क',
+        cartBtn: 'कार्ट',
+        adminBtn: 'एडमिन',
+        heroEyebrow: 'सन् १९८५ (२०४२ वि.सं.) देखि परम्परागत काष्ठकला',
+        heroTitle: 'परिष्कृत जीवनशैलीका लागि कालजयी ठोस काठका फर्निचर',
+        heroSubtitle: 'सिजन गरिएको बर्मा टीक, सिसौ र अमेरिकन वालनटबाट हातले तयार पारिएका। हरेक फर्निचर दक्ष कालीगढद्वारा पुस्तौंसम्म टिक्ने गरी बनाइन्छ।',
+        heroCtaPrimary: 'सङ्ग्रह हेर्नुहोस्',
+        heroCtaSecondary: 'शोरुम भ्रमण बुक गर्नुहोस्',
+        catEyebrow: 'सजिएका कोठाहरू',
+        catTitle: 'श्रेणी अनुसार किन्नुहोस्',
+        viewAll: 'सबै डिजाइन हेर्नुहोस्',
+        catalogEyebrow: 'विशेष डिजाइनहरू',
+        catalogTitle: 'हाम्रा प्रमुख सङ्ग्रह',
+        catalogSubtitle: 'कोठा, काठको फिनिस वा मूल्य अनुसार छान्नुहोस् र आफ्नो घर अनुसारको साइज अर्डर गर्नुहोस्।',
+        heritageTitle: 'हातले बनाइएको, समयलाई जित्ने मजबुत फर्निचर',
+        yourCart: 'तपाईंको कार्ट',
+        savedWishlist: 'मनपर्ने सूची',
+        subtotal: 'जम्मा रकम',
+        checkoutWhatsApp: 'व्हाट्सएपबाट अर्डर पूरा गर्नुहोस्'
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang === 'ne' ? 'ne' : 'en';
+      localStorage.setItem(LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      document.body.classList.toggle('lang-ne', currentLang === 'ne');
+
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const btnEn = document.getElementById('lang-btn-en');
+      const btnNe = document.getElementById('lang-btn-ne');
+      if (btnEn && btnNe) {
+        if (currentLang === 'en') {
+          btnEn.className = 'px-2 py-1 rounded-sm bg-walnut text-alabaster transition';
+          btnNe.className = 'px-2 py-1 rounded-sm text-walnut hover:text-brass transition';
+        } else {
+          btnNe.className = 'px-2 py-1 rounded-sm bg-walnut text-alabaster transition';
+          btnEn.className = 'px-2 py-1 rounded-sm text-walnut hover:text-brass transition';
+        }
+      }
+    }
+
     // Initialize
     renderProducts(PRODUCTS);
     updateCartUI();
+    setLanguage(currentLang);
   </script>
 </body>
 </html>
