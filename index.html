@@ -525,6 +525,9 @@
             <button id="admin-tab-catalog" onclick="switchAdminTab('catalog')" class="px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition">
               Manage Catalog & Costing
             </button>
+            <button id="admin-tab-billing" onclick="switchAdminTab('billing')" class="px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition">
+              Billing & Invoices
+            </button>
           </div>
           <button onclick="exportCatalogCSV()" class="hidden md:inline-flex items-center gap-1.5 border border-alabaster/30 hover:border-brass hover:text-brass px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
             Export CSV
@@ -769,6 +772,149 @@
           </p>
         </div>
       </div>
+      <!-- TAB 3: BILLING & INVOICES -->
+      <div id="admin-view-billing" class="hidden flex-1 overflow-y-auto grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
+        <!-- Left: Create Invoice Form -->
+        <div class="lg:col-span-5 p-5 sm:p-6 bg-cream/60 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-serif text-lg font-semibold text-walnut">Create GST / Retail Invoice</h4>
+            <span id="bill-next-num" class="text-[11px] font-mono bg-white border border-sand px-2 py-0.5 rounded-sm text-brass font-semibold">INV-0001</span>
+          </div>
+
+          <form id="billing-form" onsubmit="createInvoice(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Customer Name *</label>
+                <input required id="bill-cust-name" type="text" placeholder="e.g., Rajesh Verma" class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Phone *</label>
+                <input required id="bill-cust-phone" type="tel" placeholder="+91 98XXXXXXXX" class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Billing Address</label>
+                <input id="bill-cust-addr" type="text" placeholder="City / Area" class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Customer GSTIN (Optional)</label>
+                <input id="bill-cust-gstin" type="text" placeholder="e.g., 10ABCDE1234F1Z5" class="w-full bg-white border border-sand px-3 py-1.5 text-sm font-mono uppercase rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+
+            <!-- Add Line Item Controls -->
+            <div class="bg-white border border-sand rounded-sm p-3 space-y-2.5">
+              <div class="text-[10px] uppercase tracking-widest text-brass font-semibold">Add Products to Bill</div>
+              <div class="flex gap-2">
+                <select id="bill-product-select" class="flex-1 bg-alabaster border border-sand px-2 py-1.5 text-xs rounded-sm focus:outline-none focus:border-brass">
+                  <!-- Populated by JS -->
+                </select>
+                <input id="bill-item-qty" type="number" min="1" value="1" class="w-16 bg-alabaster border border-sand px-2 py-1.5 text-xs text-center rounded-sm focus:outline-none focus:border-brass" />
+                <button type="button" onclick="addBillLineItem()" class="bg-walnut hover:bg-walnut-light text-alabaster px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition whitespace-nowrap">+ Add</button>
+              </div>
+              <div id="bill-items-list" class="divide-y divide-sand/60 max-h-40 overflow-y-auto text-xs">
+                <p class="text-walnut/50 py-3 text-center">No items added to this invoice yet.</p>
+              </div>
+            </div>
+
+            <!-- Tax, Discount & Payment -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Discount (%)</label>
+                <input id="bill-discount-pct" type="number" min="0" max="100" step="0.5" value="0" oninput="recalcBillTotals()" class="w-full bg-white border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">GST Rate</label>
+                <select id="bill-gst-rate" onchange="recalcBillTotals()" class="w-full bg-white border border-sand px-2 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass">
+                  <option value="18" selected>18% GST</option>
+                  <option value="12">12% GST</option>
+                  <option value="5">5% GST</option>
+                  <option value="0">0% (No GST)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Tax Type</label>
+                <select id="bill-tax-type" onchange="recalcBillTotals()" class="w-full bg-white border border-sand px-2 py-1.5 text-xs rounded-sm focus:outline-none focus:border-brass">
+                  <option value="intra">CGST + SGST</option>
+                  <option value="inter">IGST</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Payment Mode</label>
+                <select id="bill-pay-mode" class="w-full bg-white border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass">
+                  <option>UPI / Online</option>
+                  <option>Cash</option>
+                  <option>Bank Transfer (NEFT/IMPS)</option>
+                  <option>Card</option>
+                  <option>Cheque</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Payment Status</label>
+                <select id="bill-pay-status" class="w-full bg-white border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass">
+                  <option value="Paid">Paid</option>
+                  <option value="Partial">Partial</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Bill Summary -->
+            <div class="bg-white border border-sand rounded-sm p-3 text-xs space-y-1">
+              <div class="flex justify-between"><span class="text-walnut/70">Subtotal:</span><span id="bill-sub">₹0</span></div>
+              <div class="flex justify-between"><span class="text-walnut/70">Discount:</span><span id="bill-disc" class="text-red-600">-₹0</span></div>
+              <div class="flex justify-between"><span class="text-walnut/70">Taxable Value:</span><span id="bill-taxable">₹0</span></div>
+              <div class="flex justify-between"><span id="bill-tax-label" class="text-walnut/70">CGST (9%) + SGST (9%):</span><span id="bill-tax">₹0</span></div>
+              <div class="flex justify-between border-t border-sand pt-1.5 text-sm font-semibold text-walnut">
+                <span>Grand Total:</span><span id="bill-grand">₹0</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+              Generate & Save Invoice
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Invoice History -->
+        <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h4 class="font-serif text-lg font-semibold text-walnut">Invoices History (<span id="inv-total-count">0</span>)</h4>
+            <div class="flex items-center gap-2">
+              <input id="inv-search" type="text" oninput="renderInvoicesTable()" placeholder="Search invoice #, customer..."
+                class="w-full sm:w-56 bg-white border border-sand px-3 py-1.5 text-xs rounded-sm focus:outline-none focus:border-brass" />
+              <button onclick="exportInvoicesCSV()" class="px-3 py-1.5 border border-sand bg-cream hover:bg-brass hover:text-white text-[11px] uppercase tracking-wider rounded-sm transition whitespace-nowrap">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-sand rounded-sm bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-cream border-b border-sand text-[10px] uppercase tracking-wider text-walnut/75">
+                  <th class="py-2.5 px-3">Invoice #</th>
+                  <th class="py-2.5 px-3">Customer</th>
+                  <th class="py-2.5 px-2 text-right">Total</th>
+                  <th class="py-2.5 px-2 text-center">Status</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body" class="divide-y divide-sand/70">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-walnut/60 mt-3 leading-relaxed">
+            Generating an invoice automatically deducts sold quantities from your inventory stock and persists in <code class="bg-sand/60 px-1 rounded">localStorage</code>.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -794,6 +940,22 @@
         <button onclick="closeQRModal()" class="flex-1 border border-sand hover:bg-cream text-walnut py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
           Close
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Preview Modal -->
+  <div id="invoice-preview-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-alabaster max-w-2xl w-full max-h-[92vh] flex flex-col rounded-sm shadow-2xl border border-sand overflow-hidden fade-in">
+      <div class="bg-walnut text-alabaster px-5 py-3 flex items-center justify-between shrink-0">
+        <span class="font-serif text-lg">Tax Invoice Preview</span>
+        <div class="flex items-center gap-2">
+          <button onclick="printActiveInvoice()" class="px-3 py-1 bg-brass hover:bg-brass-hover text-white text-xs uppercase tracking-wider rounded-sm transition">Print / PDF</button>
+          <button onclick="closeInvoicePreview()" class="text-xl text-alabaster/80 hover:text-brass leading-none px-1">&times;</button>
+        </div>
+      </div>
+      <div id="invoice-print-area" class="flex-1 overflow-y-auto p-6 bg-white text-walnut text-xs">
+        <!-- Populated dynamically -->
       </div>
     </div>
   </div>
@@ -1250,22 +1412,31 @@
     }
 
     function switchAdminTab(tab) {
-      const dashView = document.getElementById('admin-view-dashboard');
-      const catView = document.getElementById('admin-view-catalog');
-      const dashBtn = document.getElementById('admin-tab-dashboard');
-      const catBtn = document.getElementById('admin-tab-catalog');
-      if (tab === 'dashboard') {
-        dashView.classList.remove('hidden');
-        catView.classList.add('hidden');
-        dashBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition';
-        catBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition';
-        renderAdminDashboard();
-      } else {
-        dashView.classList.add('hidden');
-        catView.classList.remove('hidden');
-        catBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition';
-        dashBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition';
-        renderAdminTable();
+      const views = {
+        dashboard: document.getElementById('admin-view-dashboard'),
+        catalog: document.getElementById('admin-view-catalog'),
+        billing: document.getElementById('admin-view-billing')
+      };
+      const btns = {
+        dashboard: document.getElementById('admin-tab-dashboard'),
+        catalog: document.getElementById('admin-tab-catalog'),
+        billing: document.getElementById('admin-tab-billing')
+      };
+      Object.keys(views).forEach(k => {
+        if (!views[k] || !btns[k]) return;
+        const active = k === tab;
+        views[k].classList.toggle('hidden', !active);
+        btns[k].className = active
+          ? 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition'
+          : 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition';
+      });
+      if (tab === 'dashboard') renderAdminDashboard();
+      if (tab === 'catalog') renderAdminTable();
+      if (tab === 'billing') {
+        populateBillProductSelect();
+        renderBillLineItems();
+        recalcBillTotals();
+        renderInvoicesTable();
       }
     }
 
@@ -1616,6 +1787,305 @@
         </head><body>${content}<script>window.onload=function(){window.print();window.close();}<\/script></body></html>
       `);
       win.document.close();
+    }
+
+    // === BILLING & INVOICES LOGIC ===
+    const INVOICES_KEY = 'kapil_furniture_invoices_v1';
+    let INVOICES = JSON.parse(localStorage.getItem(INVOICES_KEY) || '[]');
+    let currentBillItems = [];
+    let activeInvoiceForPrint = null;
+
+    function persistInvoices() {
+      localStorage.setItem(INVOICES_KEY, JSON.stringify(INVOICES));
+    }
+
+    function nextInvoiceNumber() {
+      const n = INVOICES.length + 1;
+      return 'INV-' + String(n).padStart(4, '0');
+    }
+
+    function populateBillProductSelect() {
+      const sel = document.getElementById('bill-product-select');
+      if (!sel) return;
+      sel.innerHTML = PRODUCTS.map(p => {
+        const uid = p.uid || generateUID(p.category, p.id);
+        return `<option value="${p.id}">${p.name} [${uid}] — ${formatINR(p.price)} (Stock: ${p.stock ?? 0})</option>`;
+      }).join('');
+      const numEl = document.getElementById('bill-next-num');
+      if (numEl) numEl.textContent = nextInvoiceNumber();
+    }
+
+    function addBillLineItem() {
+      const prodId = parseInt(document.getElementById('bill-product-select').value, 10);
+      const qty = Math.max(1, parseInt(document.getElementById('bill-item-qty').value, 10) || 1);
+      const prod = PRODUCTS.find(p => p.id === prodId);
+      if (!prod) return;
+      const existing = currentBillItems.find(i => i.id === prodId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        currentBillItems.push({
+          id: prod.id,
+          uid: prod.uid || generateUID(prod.category, prod.id),
+          name: prod.name,
+          price: Number(prod.price || 0),
+          qty
+        });
+      }
+      renderBillLineItems();
+      recalcBillTotals();
+    }
+
+    function removeBillLineItem(prodId) {
+      currentBillItems = currentBillItems.filter(i => i.id !== prodId);
+      renderBillLineItems();
+      recalcBillTotals();
+    }
+
+    function renderBillLineItems() {
+      const list = document.getElementById('bill-items-list');
+      if (!list) return;
+      if (currentBillItems.length === 0) {
+        list.innerHTML = `<p class="text-walnut/50 py-3 text-center">No items added to this invoice yet.</p>`;
+        return;
+      }
+      list.innerHTML = currentBillItems.map(item => `
+        <div class="py-1.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-medium text-walnut">${item.name}</div>
+            <div class="text-[10px] text-walnut/60 font-mono">${item.uid} &bull; ${item.qty} × ${formatINR(item.price)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-semibold text-walnut">${formatINR(item.price * item.qty)}</span>
+            <button type="button" onclick="removeBillLineItem(${item.id})" class="text-red-600 hover:text-red-800 text-sm leading-none">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function recalcBillTotals() {
+      const sub = currentBillItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const discPct = Math.min(100, Math.max(0, Number(document.getElementById('bill-discount-pct')?.value || 0)));
+      const gstRate = Number(document.getElementById('bill-gst-rate')?.value || 18);
+      const taxType = document.getElementById('bill-tax-type')?.value || 'intra';
+
+      const discAmt = Math.round(sub * (discPct / 100));
+      const taxable = Math.max(0, sub - discAmt);
+      const taxAmt = Math.round(taxable * (gstRate / 100));
+      const grand = taxable + taxAmt;
+
+      document.getElementById('bill-sub').textContent = formatINR(sub);
+      document.getElementById('bill-disc').textContent = '-' + formatINR(discAmt);
+      document.getElementById('bill-taxable').textContent = formatINR(taxable);
+      document.getElementById('bill-tax-label').textContent = taxType === 'intra'
+        ? `CGST (${gstRate/2}%) + SGST (${gstRate/2}%):`
+        : `IGST (${gstRate}%):`;
+      document.getElementById('bill-tax').textContent = formatINR(taxAmt);
+      document.getElementById('bill-grand').textContent = formatINR(grand);
+      return { sub, discPct, discAmt, taxable, gstRate, taxType, taxAmt, grand };
+    }
+
+    function createInvoice(e) {
+      e.preventDefault();
+      if (currentBillItems.length === 0) {
+        showToast('Please add at least one product to the bill');
+        return;
+      }
+      const totals = recalcBillTotals();
+      const inv = {
+        invNo: nextInvoiceNumber(),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        customer: {
+          name: document.getElementById('bill-cust-name').value.trim(),
+          phone: document.getElementById('bill-cust-phone').value.trim(),
+          addr: document.getElementById('bill-cust-addr').value.trim(),
+          gstin: document.getElementById('bill-cust-gstin').value.trim().toUpperCase()
+        },
+        items: JSON.parse(JSON.stringify(currentBillItems)),
+        payMode: document.getElementById('bill-pay-mode').value,
+        payStatus: document.getElementById('bill-pay-status').value,
+        ...totals
+      };
+
+      // Deduct sold quantities from inventory stock
+      inv.items.forEach(item => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        if (p) p.stock = Math.max(0, Number(p.stock ?? 0) - item.qty);
+      });
+      persistProducts();
+
+      INVOICES.unshift(inv);
+      persistInvoices();
+      currentBillItems = [];
+      e.target.reset();
+      populateBillProductSelect();
+      renderBillLineItems();
+      recalcBillTotals();
+      renderInvoicesTable();
+      renderAdminDashboard();
+      renderAdminTable();
+      showToast(`Invoice ${inv.invNo} created`);
+      openInvoicePreview(inv.invNo);
+    }
+
+    function renderInvoicesTable() {
+      const q = (document.getElementById('inv-search')?.value || '').trim().toLowerCase();
+      const filtered = INVOICES.filter(inv =>
+        !q || inv.invNo.toLowerCase().includes(q) || inv.customer.name.toLowerCase().includes(q) || inv.customer.phone.includes(q)
+      );
+      document.getElementById('inv-total-count').textContent = INVOICES.length;
+      const tbody = document.getElementById('inv-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-walnut/60 text-xs">No invoices created yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(inv => {
+        const badgeCls = inv.payStatus === 'Paid'
+          ? 'bg-emerald-100 text-emerald-800'
+          : inv.payStatus === 'Partial'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-red-100 text-red-700';
+        return `
+          <tr class="hover:bg-cream/40">
+            <td class="py-2.5 px-3">
+              <div class="font-mono font-semibold text-walnut">${inv.invNo}</div>
+              <div class="text-[10px] text-walnut/60">${inv.date}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-walnut">${inv.customer.name}</div>
+              <div class="text-[10px] text-walnut/60">${inv.customer.phone}</div>
+            </td>
+            <td class="py-2.5 px-2 text-right font-semibold text-walnut whitespace-nowrap">${formatINR(inv.grand)}</td>
+            <td class="py-2.5 px-2 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${inv.payStatus}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openInvoicePreview('${inv.invNo}')" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-cream hover:bg-brass hover:text-white rounded-sm transition">View/Print</button>
+              <button onclick="deleteInvoice('${inv.invNo}')" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-sm transition">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openInvoicePreview(invNo) {
+      const inv = INVOICES.find(x => x.invNo === invNo);
+      if (!inv) return;
+      activeInvoiceForPrint = inv;
+      const area = document.getElementById('invoice-print-area');
+      const taxRow = inv.taxType === 'intra'
+        ? `<div class="flex justify-between"><span>CGST (${inv.gstRate/2}%):</span><span>${formatINR(Math.round(inv.taxAmt/2))}</span></div>
+           <div class="flex justify-between"><span>SGST (${inv.gstRate/2}%):</span><span>${formatINR(inv.taxAmt - Math.round(inv.taxAmt/2))}</span></div>`
+        : `<div class="flex justify-between"><span>IGST (${inv.gstRate}%):</span><span>${formatINR(inv.taxAmt)}</span></div>`;
+
+      area.innerHTML = `
+        <div class="border-b-2 border-walnut pb-4 mb-4 flex justify-between items-start">
+          <div>
+            <div class="font-serif text-2xl font-bold text-walnut">Kapil Furniture</div>
+            <div class="text-[11px] text-walnut/70">Handcrafted Solid Wood Interiors &bull; Est. 1985</div>
+            <div class="text-[11px] text-walnut/70">hello@kapilfurnitures.com &bull; +91 98000 00000</div>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-bold uppercase tracking-wider text-brass">Tax Invoice</div>
+            <div class="font-mono font-semibold text-walnut">${inv.invNo}</div>
+            <div class="text-[11px] text-walnut/70">Date: ${inv.date}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-5 text-[11px]">
+          <div class="bg-cream/60 p-3 rounded-sm border border-sand">
+            <div class="uppercase tracking-wider text-brass font-semibold text-[10px] mb-1">Billed To</div>
+            <div class="font-semibold text-walnut text-xs">${inv.customer.name}</div>
+            <div>${inv.customer.phone}</div>
+            ${inv.customer.addr ? `<div>${inv.customer.addr}</div>` : ''}
+            ${inv.customer.gstin ? `<div class="font-mono mt-1">GSTIN: ${inv.customer.gstin}</div>` : ''}
+          </div>
+          <div class="bg-cream/60 p-3 rounded-sm border border-sand text-right">
+            <div class="uppercase tracking-wider text-brass font-semibold text-[10px] mb-1">Payment Details</div>
+            <div>Mode: <span class="font-semibold">${inv.payMode}</span></div>
+            <div>Status: <span class="font-semibold">${inv.payStatus}</span></div>
+          </div>
+        </div>
+        <table class="w-full border-collapse mb-5 text-xs">
+          <thead>
+            <tr class="bg-walnut text-alabaster text-[10px] uppercase tracking-wider">
+              <th class="py-2 px-3 text-left">Item & UID</th>
+              <th class="py-2 px-2 text-center">Qty</th>
+              <th class="py-2 px-2 text-right">Rate</th>
+              <th class="py-2 px-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sand border-b border-sand">
+            ${inv.items.map(it => `
+              <tr>
+                <td class="py-2 px-3"><div class="font-medium">${it.name}</div><div class="text-[10px] font-mono text-walnut/60">${it.uid}</div></td>
+                <td class="py-2 px-2 text-center">${it.qty}</td>
+                <td class="py-2 px-2 text-right">${formatINR(it.price)}</td>
+                <td class="py-2 px-3 text-right font-medium">${formatINR(it.price * it.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="flex justify-end">
+          <div class="w-64 space-y-1 text-xs">
+            <div class="flex justify-between"><span>Subtotal:</span><span>${formatINR(inv.sub)}</span></div>
+            ${inv.discAmt > 0 ? `<div class="flex justify-between text-red-600"><span>Discount (${inv.discPct}%):</span><span>-${formatINR(inv.discAmt)}</span></div>` : ''}
+            <div class="flex justify-between font-medium"><span>Taxable Value:</span><span>${formatINR(inv.taxable)}</span></div>
+            ${taxRow}
+            <div class="flex justify-between border-t-2 border-walnut pt-2 text-sm font-bold text-walnut">
+              <span>Grand Total:</span><span>${formatINR(inv.grand)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 pt-4 border-t border-sand text-[10px] text-walnut/60 flex justify-between">
+          <span>Thank you for choosing Kapil Furniture.</span>
+          <span>Authorized Signatory</span>
+        </div>
+      `;
+      const modal = document.getElementById('invoice-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInvoicePreview() {
+      const modal = document.getElementById('invoice-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function printActiveInvoice() {
+      const content = document.getElementById('invoice-print-area').innerHTML;
+      const win = window.open('', '_blank', 'width=800,height=900');
+      win.document.write(`
+        <html><head><title>${activeInvoiceForPrint?.invNo || 'Invoice'}</title>
+        <style>body{font-family:Inter,sans-serif;padding:24px;color:#2C1E16;}table{width:100%;border-collapse:collapse;}th,td{padding:8px;border-bottom:1px solid #ddd;}th{background:#2C1E16;color:#fff;}</style>
+        </head><body>${content}<script>window.onload=function(){window.print();window.close();}<\/script></body></html>
+      `);
+      win.document.close();
+    }
+
+    function deleteInvoice(invNo) {
+      if (!confirm(`Delete invoice ${invNo}?`)) return;
+      INVOICES = INVOICES.filter(i => i.invNo !== invNo);
+      persistInvoices();
+      renderInvoicesTable();
+      showToast('Invoice deleted');
+    }
+
+    function exportInvoicesCSV() {
+      const headers = ['InvoiceNo','Date','Customer','Phone','GSTIN','Subtotal','Discount','Taxable','GSTRate','TaxAmount','GrandTotal','PayMode','Status'];
+      const rows = INVOICES.map(i => [
+        i.invNo, i.date, `"${i.customer.name.replace(/"/g,'""')}"`, i.customer.phone, i.customer.gstin || '',
+        i.sub, i.discAmt, i.taxable, i.gstRate, i.taxAmt, i.grand, i.payMode, i.payStatus
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kapil-furniture-invoices.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Invoices exported as CSV');
     }
 
     // === BILINGUAL SUPPORT (English default / Nepali) ===
