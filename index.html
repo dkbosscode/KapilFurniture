@@ -499,16 +499,27 @@
   </aside>
 
 
-  <!-- Backend Admin Panel Modal -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-alabaster w-full max-w-6xl max-h-[92vh] rounded-sm shadow-2xl flex flex-col overflow-hidden fade-in border border-sand">
+  <!-- Backend Admin Centre Modal (Dashboard + Inventory & Costing) -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-5">
+    <div class="bg-alabaster w-full max-w-7xl max-h-[94vh] rounded-sm shadow-2xl flex flex-col overflow-hidden fade-in border border-sand">
       <!-- Admin Header -->
-      <div class="bg-walnut text-alabaster px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+      <div class="bg-walnut text-alabaster px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div>
-          <p class="text-[10px] uppercase tracking-[0.25em] text-brass font-medium">Backend Management</p>
-          <h3 class="font-serif text-xl sm:text-2xl font-semibold">Product Catalog Admin</h3>
+          <p class="text-[10px] uppercase tracking-[0.25em] text-brass font-medium">Backend Admin Centre</p>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold">Inventory, Costing & Profit Dashboard</h3>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <div class="flex bg-walnut-light/80 rounded-sm p-0.5 border border-alabaster/15">
+            <button id="admin-tab-dashboard" onclick="switchAdminTab('dashboard')" class="px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition">
+              Dashboard
+            </button>
+            <button id="admin-tab-catalog" onclick="switchAdminTab('catalog')" class="px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition">
+              Manage Catalog & Costing
+            </button>
+          </div>
+          <button onclick="exportCatalogCSV()" class="hidden md:inline-flex items-center gap-1.5 border border-alabaster/30 hover:border-brass hover:text-brass px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
+            Export CSV
+          </button>
           <button onclick="exportCatalogJSON()" class="hidden sm:inline-flex items-center gap-1.5 border border-alabaster/30 hover:border-brass hover:text-brass px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
             Export JSON
           </button>
@@ -516,31 +527,127 @@
             Import JSON
             <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden" />
           </label>
-          <button onclick="resetCatalogDefaults()" class="hidden md:inline-flex items-center gap-1.5 border border-red-400/50 text-red-200 hover:bg-red-600 hover:text-white px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
+          <button onclick="resetCatalogDefaults()" class="hidden lg:inline-flex items-center gap-1.5 border border-red-400/50 text-red-200 hover:bg-red-600 hover:text-white px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
             Reset
           </button>
           <button onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-brass text-white flex items-center justify-center text-xl leading-none transition">&times;</button>
         </div>
       </div>
 
-      <!-- Admin Body: 2 Columns (Form + Table) -->
-      <div class="flex-1 overflow-y-auto grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
-        <!-- Left: Add / Edit Product Form -->
+      <!-- TAB 1: DASHBOARD -->
+      <div id="admin-view-dashboard" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-alabaster">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white border border-sand rounded-sm p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wider text-walnut/60 mb-1">Total Stock Units</div>
+            <div id="kpi-total-units" class="font-serif text-2xl sm:text-3xl font-semibold text-walnut">0</div>
+            <div class="text-[11px] text-walnut/60 mt-1"><span id="kpi-sku-count">0</span> active SKUs</div>
+          </div>
+          <div class="bg-white border border-sand rounded-sm p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wider text-walnut/60 mb-1">Total Purchase Value</div>
+            <div id="kpi-purchase-value" class="font-serif text-2xl sm:text-3xl font-semibold text-walnut">₹0</div>
+            <div class="text-[11px] text-walnut/60 mt-1">Final Cost × Stock</div>
+          </div>
+          <div class="bg-white border border-sand rounded-sm p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wider text-walnut/60 mb-1">Total Sale Value</div>
+            <div id="kpi-sale-value" class="font-serif text-2xl sm:text-3xl font-semibold text-walnut">₹0</div>
+            <div class="text-[11px] text-walnut/60 mt-1">Sale Price × Stock</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-sm p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-800/80 mb-1">Projected Total Profit</div>
+            <div id="kpi-total-profit" class="font-serif text-2xl sm:text-3xl font-semibold text-emerald-800">₹0</div>
+            <div class="text-[11px] text-emerald-700 mt-1">Sale Value − Purchase Value</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-sm p-4 shadow-sm col-span-2 lg:col-span-1">
+            <div class="text-[11px] uppercase tracking-wider text-amber-900/80 mb-1">Avg Profit Margin</div>
+            <div id="kpi-avg-margin" class="font-serif text-2xl sm:text-3xl font-semibold text-brass">0%</div>
+            <div class="text-[11px] text-amber-900/70 mt-1">Profit ÷ Sale Value</div>
+          </div>
+        </div>
+
+        <!-- Cost Breakdown + Category Table -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-sand rounded-sm p-5 shadow-sm">
+            <h4 class="font-serif text-lg font-semibold text-walnut mb-4">Total Cost Structure</h4>
+            <div id="dashboard-cost-bars" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+            <div class="mt-5 pt-4 border-t border-sand grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-cream/60 p-3 rounded-sm">
+                <div class="text-walnut/60 uppercase tracking-wider text-[10px]">Avg Inventory Cost / Unit</div>
+                <div id="kpi-avg-inv-cost" class="font-semibold text-walnut text-sm mt-0.5">₹0</div>
+              </div>
+              <div class="bg-cream/60 p-3 rounded-sm">
+                <div class="text-walnut/60 uppercase tracking-wider text-[10px]">Avg Labour Cost / Unit</div>
+                <div id="kpi-avg-lab-cost" class="font-semibold text-walnut text-sm mt-0.5">₹0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white border border-sand rounded-sm p-5 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-serif text-lg font-semibold text-walnut">Profitability by Category</h4>
+              <button onclick="switchAdminTab('catalog')" class="text-xs uppercase tracking-wider text-brass hover:text-walnut underline">Edit Costing &rarr;</button>
+            </div>
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-cream border-b border-sand text-[10px] uppercase tracking-wider text-walnut/75">
+                  <th class="py-2 px-2.5">Category</th>
+                  <th class="py-2 px-2.5 text-right">Stock</th>
+                  <th class="py-2 px-2.5 text-right">Purchase Value</th>
+                  <th class="py-2 px-2.5 text-right">Sale Value</th>
+                  <th class="py-2 px-2.5 text-right">Profit</th>
+                  <th class="py-2 px-2.5 text-right">Margin</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-cat-body" class="divide-y divide-sand/70">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert & Top Profit Items -->
+        <div class="bg-white border border-sand rounded-sm p-5 shadow-sm overflow-x-auto">
+          <h4 class="font-serif text-lg font-semibold text-walnut mb-3">Product-Wise Costing & Profit Summary</h4>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cream border-b border-sand text-[10px] uppercase tracking-wider text-walnut/75">
+                <th class="py-2 px-2.5">Product</th>
+                <th class="py-2 px-2.5 text-right">Stock</th>
+                <th class="py-2 px-2.5 text-right">Inv. Cost</th>
+                <th class="py-2 px-2.5 text-right">Labour Cost</th>
+                <th class="py-2 px-2.5 text-right">Final Cost</th>
+                <th class="py-2 px-2.5 text-right">Sale Price</th>
+                <th class="py-2 px-2.5 text-right">Unit Profit</th>
+                <th class="py-2 px-2.5 text-right">Total Profit</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-prod-summary" class="divide-y divide-sand/70">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANAGE CATALOG & COSTING -->
+      <div id="admin-view-catalog" class="hidden flex-1 overflow-y-auto grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
+        <!-- Left: Add / Edit Product & Costing Form -->
         <div class="lg:col-span-4 p-5 sm:p-6 bg-cream/60">
           <div class="flex items-center justify-between mb-4">
             <h4 id="admin-form-title" class="font-serif text-lg font-semibold text-walnut">Add New Product</h4>
             <button id="admin-cancel-edit" onclick="resetAdminForm()" class="hidden text-xs uppercase tracking-wider text-brass hover:text-walnut underline">Cancel Edit</button>
           </div>
-          <form id="admin-product-form" onsubmit="saveAdminProduct(event)" class="space-y-3.5">
+          <form id="admin-product-form" onsubmit="saveAdminProduct(event)" class="space-y-3">
             <input type="hidden" id="ap-id" value="" />
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Product Name *</label>
               <input required id="ap-name" type="text" placeholder="e.g., Royal Teak Sofa" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Category *</label>
-                <select required id="ap-category" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass">
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Category *</label>
+                <select required id="ap-category" class="w-full bg-white border border-sand px-2 py-2 text-xs rounded-sm focus:outline-none focus:border-brass">
                   <option value="Living Room">Living Room</option>
                   <option value="Bedroom">Bedroom</option>
                   <option value="Dining">Dining</option>
@@ -549,60 +656,90 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Wood Finish *</label>
-                <select required id="ap-wood" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass">
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Wood *</label>
+                <select required id="ap-wood" class="w-full bg-white border border-sand px-2 py-2 text-xs rounded-sm focus:outline-none focus:border-brass">
                   <option value="Teak">Teak</option>
                   <option value="Sheesham">Sheesham</option>
                   <option value="Walnut">Walnut</option>
                   <option value="Oak">Oak</option>
                 </select>
               </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Stock Qty *</label>
+                <input required id="ap-stock" type="number" min="0" step="1" value="1" oninput="updateLiveCostPreview()" class="w-full bg-white border border-sand px-2.5 py-2 text-xs rounded-sm focus:outline-none focus:border-brass" />
+              </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Price (₹) *</label>
-                <input required id="ap-price" type="number" min="0" step="100" placeholder="45000" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+
+            <!-- Costing Box -->
+            <div class="bg-white border border-sand rounded-sm p-3 space-y-2.5">
+              <div class="text-[10px] uppercase tracking-widest text-brass font-semibold">Costing & Pricing (Per Unit ₹)</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-walnut/75 mb-1">Inventory / Material *</label>
+                  <input required id="ap-inv-cost" type="number" min="0" step="50" value="0" oninput="updateLiveCostPreview()" class="w-full bg-alabaster border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-walnut/75 mb-1">Labour Cost *</label>
+                  <input required id="ap-labour-cost" type="number" min="0" step="50" value="0" oninput="updateLiveCostPreview()" class="w-full bg-alabaster border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+                </div>
               </div>
-              <div>
-                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Dimensions</label>
-                <input id="ap-dims" type="text" placeholder="180 × 90 × 75 cm" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-walnut/75 mb-1">Overhead / Misc</label>
+                  <input id="ap-overhead-cost" type="number" min="0" step="50" value="0" oninput="updateLiveCostPreview()" class="w-full bg-alabaster border border-sand px-2.5 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-walnut/75 mb-1">Sale Price (₹) *</label>
+                  <input required id="ap-price" type="number" min="0" step="100" value="0" oninput="updateLiveCostPreview()" class="w-full bg-alabaster border border-brass/60 px-2.5 py-1.5 text-sm font-semibold rounded-sm focus:outline-none focus:border-brass" />
+                </div>
               </div>
+              <!-- Live Calculation Preview -->
+              <div class="bg-cream/80 rounded-sm p-2.5 text-[11px] space-y-1 border border-sand/70">
+                <div class="flex justify-between"><span class="text-walnut/70">Final Cost (Unit):</span><span id="prev-final-cost" class="font-semibold text-walnut">₹0</span></div>
+                <div class="flex justify-between"><span class="text-walnut/70">Unit Profit:</span><span id="prev-unit-profit" class="font-semibold text-emerald-700">₹0</span></div>
+                <div class="flex justify-between border-t border-sand pt-1"><span class="text-walnut/70">Total Purchase Value:</span><span id="prev-purchase-val" class="font-medium">₹0</span></div>
+                <div class="flex justify-between"><span class="text-walnut/70">Total Sale Value:</span><span id="prev-sale-val" class="font-medium">₹0</span></div>
+                <div class="flex justify-between"><span class="text-walnut/70">Total Profit:</span><span id="prev-total-profit" class="font-semibold text-emerald-800">₹0</span></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Dimensions</label>
+              <input id="ap-dims" type="text" placeholder="180 × 90 × 75 cm" class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Image URL *</label>
-              <input required id="ap-img" type="url" placeholder="https://images.unsplash.com/..." class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              <input required id="ap-img" type="url" placeholder="https://images.unsplash.com/..." class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
             </div>
             <div>
               <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Description</label>
-              <textarea id="ap-desc" rows="3" placeholder="Brief description of craftsmanship and finish..." class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass"></textarea>
+              <textarea id="ap-desc" rows="2" placeholder="Brief description of craftsmanship and finish..." class="w-full bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass"></textarea>
             </div>
             <button type="submit" id="admin-submit-btn" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
               + Add Product to Store
             </button>
           </form>
-          <p class="text-[11px] text-walnut/60 mt-4 leading-relaxed">
-            Changes are saved automatically in your browser (<code class="bg-sand/60 px-1 rounded">localStorage</code>) and immediately update the live storefront. Use <strong>Export JSON</strong> to back up or share your catalog.
-          </p>
         </div>
 
-        <!-- Right: Product Inventory List -->
+        <!-- Right: Product Inventory & Costing Table -->
         <div class="lg:col-span-8 p-5 sm:p-6 flex flex-col">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h4 class="font-serif text-lg font-semibold text-walnut">Inventory (<span id="admin-total-count">0</span> items)</h4>
-            </div>
-            <input id="admin-search" type="text" oninput="renderAdminTable()" placeholder="Filter inventory by name, wood, or category..."
+            <h4 class="font-serif text-lg font-semibold text-walnut">Inventory & Costing (<span id="admin-total-count">0</span> items)</h4>
+            <input id="admin-search" type="text" oninput="renderAdminTable()" placeholder="Filter by name, wood, or category..."
               class="w-full sm:w-72 bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
           </div>
 
           <div class="overflow-x-auto border border-sand rounded-sm bg-white">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-cream border-b border-sand text-[11px] uppercase tracking-wider text-walnut/75">
+                <tr class="bg-cream border-b border-sand text-[10px] uppercase tracking-wider text-walnut/75">
                   <th class="py-2.5 px-3">Product</th>
-                  <th class="py-2.5 px-3 hidden sm:table-cell">Category</th>
-                  <th class="py-2.5 px-3 hidden md:table-cell">Wood</th>
-                  <th class="py-2.5 px-3 text-right">Price</th>
+                  <th class="py-2.5 px-2 text-center">Stock</th>
+                  <th class="py-2.5 px-2 text-right hidden md:table-cell">Inv. Cost</th>
+                  <th class="py-2.5 px-2 text-right hidden md:table-cell">Labour</th>
+                  <th class="py-2.5 px-2 text-right">Final Cost</th>
+                  <th class="py-2.5 px-2 text-right">Sale Price</th>
+                  <th class="py-2.5 px-2 text-right">Profit</th>
                   <th class="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -611,6 +748,9 @@
               </tbody>
             </table>
           </div>
+          <p class="text-[11px] text-walnut/60 mt-3 leading-relaxed">
+            All costing, stock, and pricing updates are saved automatically in <code class="bg-sand/60 px-1 rounded">localStorage</code> and reflected instantly on both the Dashboard and live storefront.
+          </p>
         </div>
       </div>
     </div>
@@ -628,6 +768,10 @@
         name: "Aurelia Teakwood 3-Seater Sofa",
         category: "Living Room",
         wood: "Teak",
+        stock: 6,
+        inventoryCost: 38000,
+        labourCost: 14500,
+        overheadCost: 3500,
         price: 78500,
         dims: "215 × 88 × 82 cm",
         img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80",
@@ -638,6 +782,10 @@
         name: "Veda Live-Edge Dining Table",
         category: "Dining",
         wood: "Sheesham",
+        stock: 4,
+        inventoryCost: 31000,
+        labourCost: 11500,
+        overheadCost: 2500,
         price: 64000,
         dims: "180 × 95 × 76 cm (6-Seater)",
         img: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=80",
@@ -648,6 +796,10 @@
         name: "Sovereign Low-Profile King Bed",
         category: "Bedroom",
         wood: "Walnut",
+        stock: 5,
+        inventoryCost: 44000,
+        labourCost: 16000,
+        overheadCost: 4000,
         price: 89000,
         dims: "215 × 192 × 105 cm",
         img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
@@ -658,6 +810,10 @@
         name: "Atelier Executive Study Desk",
         category: "Office",
         wood: "Walnut",
+        stock: 8,
+        inventoryCost: 19500,
+        labourCost: 7500,
+        overheadCost: 2000,
         price: 42500,
         dims: "150 × 70 × 75 cm",
         img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=900&q=80",
@@ -668,6 +824,10 @@
         name: "Kala Fluted Sideboard Console",
         category: "Storage",
         wood: "Teak",
+        stock: 5,
+        inventoryCost: 24500,
+        labourCost: 9500,
+        overheadCost: 2000,
         price: 52000,
         dims: "165 × 45 × 80 cm",
         img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=80",
@@ -678,6 +838,10 @@
         name: "Solstice Cane Lounge Chair",
         category: "Living Room",
         wood: "Oak",
+        stock: 10,
+        inventoryCost: 11500,
+        labourCost: 5200,
+        overheadCost: 1300,
         price: 26500,
         dims: "72 × 78 × 74 cm",
         img: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=80",
@@ -688,6 +852,10 @@
         name: "Heritage 4-Door Solid Wardrobe",
         category: "Bedroom",
         wood: "Sheesham",
+        stock: 3,
+        inventoryCost: 58000,
+        labourCost: 21000,
+        overheadCost: 5000,
         price: 112000,
         dims: "200 × 60 × 215 cm",
         img: "https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=900&q=80",
@@ -698,6 +866,10 @@
         name: "Nordic Oak Round Dining Table",
         category: "Dining",
         wood: "Oak",
+        stock: 6,
+        inventoryCost: 22000,
+        labourCost: 8500,
+        overheadCost: 2000,
         price: 48900,
         dims: "120 cm dia × 75 cm",
         img: "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=900&q=80",
@@ -970,9 +1142,27 @@
     }
 
 
-    // === BACKEND ADMIN PANEL LOGIC ===
+    // === BACKEND ADMIN CENTRE LOGIC (Dashboard + Inventory & Costing) ===
+    function calcProductMetrics(p) {
+      const stock = Number(p.stock ?? 0);
+      const invCost = Number(p.inventoryCost ?? 0);
+      const labourCost = Number(p.labourCost ?? 0);
+      const overheadCost = Number(p.overheadCost ?? 0);
+      const finalCost = invCost + labourCost + overheadCost;
+      const salePrice = Number(p.price ?? 0);
+      const unitProfit = salePrice - finalCost;
+      const purchaseValue = finalCost * stock;
+      const saleValue = salePrice * stock;
+      const totalProfit = unitProfit * stock;
+      const marginPct = salePrice > 0 ? (unitProfit / salePrice) * 100 : 0;
+      return { stock, invCost, labourCost, overheadCost, finalCost, salePrice, unitProfit, purchaseValue, saleValue, totalProfit, marginPct };
+    }
+
     function openAdminPanel() {
+      switchAdminTab('dashboard');
+      renderAdminDashboard();
       renderAdminTable();
+      updateLiveCostPreview();
       const modal = document.getElementById('admin-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -984,6 +1174,134 @@
       modal.classList.remove('flex');
     }
 
+    function switchAdminTab(tab) {
+      const dashView = document.getElementById('admin-view-dashboard');
+      const catView = document.getElementById('admin-view-catalog');
+      const dashBtn = document.getElementById('admin-tab-dashboard');
+      const catBtn = document.getElementById('admin-tab-catalog');
+      if (tab === 'dashboard') {
+        dashView.classList.remove('hidden');
+        catView.classList.add('hidden');
+        dashBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition';
+        catBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition';
+        renderAdminDashboard();
+      } else {
+        dashView.classList.add('hidden');
+        catView.classList.remove('hidden');
+        catBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm bg-brass text-white transition';
+        dashBtn.className = 'px-3 py-1.5 text-xs uppercase tracking-wider font-medium rounded-sm text-alabaster/80 hover:text-white transition';
+        renderAdminTable();
+      }
+    }
+
+    function renderAdminDashboard() {
+      let totalUnits = 0, totalInv = 0, totalLabour = 0, totalOverhead = 0, totalPurchase = 0, totalSale = 0, totalProfit = 0;
+      const catMap = {};
+
+      PRODUCTS.forEach(p => {
+        const m = calcProductMetrics(p);
+        totalUnits += m.stock;
+        totalInv += m.invCost * m.stock;
+        totalLabour += m.labourCost * m.stock;
+        totalOverhead += m.overheadCost * m.stock;
+        totalPurchase += m.purchaseValue;
+        totalSale += m.saleValue;
+        totalProfit += m.totalProfit;
+
+        if (!catMap[p.category]) catMap[p.category] = { stock: 0, purchase: 0, sale: 0, profit: 0 };
+        catMap[p.category].stock += m.stock;
+        catMap[p.category].purchase += m.purchaseValue;
+        catMap[p.category].sale += m.saleValue;
+        catMap[p.category].profit += m.totalProfit;
+      });
+
+      const avgMargin = totalSale > 0 ? ((totalProfit / totalSale) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpi-total-units').textContent = totalUnits.toLocaleString('en-IN');
+      document.getElementById('kpi-sku-count').textContent = PRODUCTS.length;
+      document.getElementById('kpi-purchase-value').textContent = formatINR(totalPurchase);
+      document.getElementById('kpi-sale-value').textContent = formatINR(totalSale);
+      document.getElementById('kpi-total-profit').textContent = formatINR(totalProfit);
+      document.getElementById('kpi-avg-margin').textContent = avgMargin + '%';
+      document.getElementById('kpi-avg-inv-cost').textContent = formatINR(totalUnits ? Math.round(totalInv / totalUnits) : 0);
+      document.getElementById('kpi-avg-lab-cost').textContent = formatINR(totalUnits ? Math.round(totalLabour / totalUnits) : 0);
+
+      // Cost Breakdown Bars
+      const denom = Math.max(totalPurchase, 1);
+      const bars = [
+        { label: 'Inventory / Material Cost', val: totalInv, pct: ((totalInv / denom) * 100).toFixed(1), color: 'bg-walnut' },
+        { label: 'Labour Cost', val: totalLabour, pct: ((totalLabour / denom) * 100).toFixed(1), color: 'bg-brass' },
+        { label: 'Overhead / Misc Cost', val: totalOverhead, pct: ((totalOverhead / denom) * 100).toFixed(1), color: 'bg-amber-300' }
+      ];
+      document.getElementById('dashboard-cost-bars').innerHTML = bars.map(b => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-walnut font-medium">${b.label}</span>
+            <span class="text-walnut/80">${formatINR(b.val)} (${b.pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden">
+            <div class="${b.color} h-full rounded-full" style="width:${Math.min(100, b.pct)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Category Table
+      const catBody = document.getElementById('dashboard-cat-body');
+      catBody.innerHTML = Object.entries(catMap).map(([cat, d]) => {
+        const mg = d.sale > 0 ? ((d.profit / d.sale) * 100).toFixed(1) : '0.0';
+        return `
+          <tr class="hover:bg-cream/40">
+            <td class="py-2 px-2.5 font-medium text-walnut">${cat}</td>
+            <td class="py-2 px-2.5 text-right">${d.stock}</td>
+            <td class="py-2 px-2.5 text-right">${formatINR(d.purchase)}</td>
+            <td class="py-2 px-2.5 text-right">${formatINR(d.sale)}</td>
+            <td class="py-2 px-2.5 text-right font-semibold ${d.profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatINR(d.profit)}</td>
+            <td class="py-2 px-2.5 text-right text-walnut/80">${mg}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Product-Wise Summary
+      const prodBody = document.getElementById('dashboard-prod-summary');
+      prodBody.innerHTML = PRODUCTS.map(p => {
+        const m = calcProductMetrics(p);
+        return `
+          <tr class="hover:bg-cream/40">
+            <td class="py-2 px-2.5 font-medium text-walnut">${p.name}</td>
+            <td class="py-2 px-2.5 text-right ${m.stock <= 3 ? 'text-red-600 font-semibold' : ''}">${m.stock}</td>
+            <td class="py-2 px-2.5 text-right">${formatINR(m.invCost)}</td>
+            <td class="py-2 px-2.5 text-right">${formatINR(m.labourCost)}</td>
+            <td class="py-2 px-2.5 text-right font-medium">${formatINR(m.finalCost)}</td>
+            <td class="py-2 px-2.5 text-right font-medium">${formatINR(m.salePrice)}</td>
+            <td class="py-2 px-2.5 text-right ${m.unitProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">${formatINR(m.unitProfit)}</td>
+            <td class="py-2 px-2.5 text-right font-semibold ${m.totalProfit >= 0 ? 'text-emerald-800' : 'text-red-600'}">${formatINR(m.totalProfit)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateLiveCostPreview() {
+      const stock = Number(document.getElementById('ap-stock').value || 0);
+      const inv = Number(document.getElementById('ap-inv-cost').value || 0);
+      const lab = Number(document.getElementById('ap-labour-cost').value || 0);
+      const ovh = Number(document.getElementById('ap-overhead-cost').value || 0);
+      const price = Number(document.getElementById('ap-price').value || 0);
+      const finalCost = inv + lab + ovh;
+      const unitProfit = price - finalCost;
+      const purchaseVal = finalCost * stock;
+      const saleVal = price * stock;
+      const totalProfit = unitProfit * stock;
+
+      document.getElementById('prev-final-cost').textContent = formatINR(finalCost);
+      const upEl = document.getElementById('prev-unit-profit');
+      upEl.textContent = formatINR(unitProfit);
+      upEl.className = 'font-semibold ' + (unitProfit >= 0 ? 'text-emerald-700' : 'text-red-600');
+      document.getElementById('prev-purchase-val').textContent = formatINR(purchaseVal);
+      document.getElementById('prev-sale-val').textContent = formatINR(saleVal);
+      const tpEl = document.getElementById('prev-total-profit');
+      tpEl.textContent = formatINR(totalProfit);
+      tpEl.className = 'font-semibold ' + (totalProfit >= 0 ? 'text-emerald-800' : 'text-red-600');
+    }
+
     function renderAdminTable() {
       const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
       const filtered = PRODUCTS.filter(p =>
@@ -992,29 +1310,38 @@
       document.getElementById('admin-total-count').textContent = PRODUCTS.length;
       const tbody = document.getElementById('admin-table-body');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-walnut/60 text-sm">No products found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-walnut/60 text-sm">No products found.</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.map(p => `
+      tbody.innerHTML = filtered.map(p => {
+        const m = calcProductMetrics(p);
+        return `
         <tr class="hover:bg-cream/40 transition">
           <td class="py-2.5 px-3">
-            <div class="flex items-center gap-3">
-              <img src="${p.img}" alt="${p.name}" class="w-10 h-10 object-cover rounded-sm shrink-0 bg-cream border border-sand" onerror="this.src='https://via.placeholder.com/80?text=No+Img'" />
+            <div class="flex items-center gap-2.5">
+              <img src="${p.img}" alt="${p.name}" class="w-9 h-9 object-cover rounded-sm shrink-0 bg-cream border border-sand" onerror="this.src='https://via.placeholder.com/80?text=No+Img'" />
               <div>
                 <div class="font-medium text-walnut leading-snug">${p.name}</div>
-                <div class="text-[11px] text-walnut/60 sm:hidden">${p.category} &bull; ${p.wood}</div>
+                <div class="text-[10px] text-walnut/60">${p.category} &bull; ${p.wood}</div>
               </div>
             </div>
           </td>
-          <td class="py-2.5 px-3 hidden sm:table-cell text-xs text-walnut/80">${p.category}</td>
-          <td class="py-2.5 px-3 hidden md:table-cell text-xs text-walnut/80">${p.wood}</td>
-          <td class="py-2.5 px-3 text-right font-medium text-walnut whitespace-nowrap">${formatINR(p.price)}</td>
+          <td class="py-2.5 px-2 text-center font-medium ${m.stock <= 3 ? 'text-red-600' : 'text-walnut'}">${m.stock}</td>
+          <td class="py-2.5 px-2 text-right hidden md:table-cell text-walnut/80 whitespace-nowrap">${formatINR(m.invCost)}</td>
+          <td class="py-2.5 px-2 text-right hidden md:table-cell text-walnut/80 whitespace-nowrap">${formatINR(m.labourCost)}</td>
+          <td class="py-2.5 px-2 text-right font-medium text-walnut whitespace-nowrap">${formatINR(m.finalCost)}</td>
+          <td class="py-2.5 px-2 text-right font-medium text-walnut whitespace-nowrap">${formatINR(m.salePrice)}</td>
+          <td class="py-2.5 px-2 text-right font-semibold whitespace-nowrap ${m.unitProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">
+            ${formatINR(m.unitProfit)}
+            <div class="text-[9px] font-normal text-walnut/60">${m.marginPct.toFixed(0)}%</div>
+          </td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-            <button onclick="editAdminProduct(${p.id})" class="text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cream hover:bg-brass hover:text-white rounded-sm transition">Edit</button>
-            <button onclick="deleteAdminProduct(${p.id})" class="text-[11px] uppercase tracking-wider px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-sm transition">Delete</button>
+            <button onclick="editAdminProduct(${p.id})" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-cream hover:bg-brass hover:text-white rounded-sm transition">Edit</button>
+            <button onclick="deleteAdminProduct(${p.id})" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-sm transition">Del</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function saveAdminProduct(e) {
@@ -1024,6 +1351,10 @@
         name: document.getElementById('ap-name').value.trim(),
         category: document.getElementById('ap-category').value,
         wood: document.getElementById('ap-wood').value,
+        stock: parseInt(document.getElementById('ap-stock').value, 10) || 0,
+        inventoryCost: parseInt(document.getElementById('ap-inv-cost').value, 10) || 0,
+        labourCost: parseInt(document.getElementById('ap-labour-cost').value, 10) || 0,
+        overheadCost: parseInt(document.getElementById('ap-overhead-cost').value, 10) || 0,
         price: parseInt(document.getElementById('ap-price').value, 10) || 0,
         dims: document.getElementById('ap-dims').value.trim() || 'Custom sizing available',
         img: document.getElementById('ap-img').value.trim(),
@@ -1035,7 +1366,7 @@
         const idx = PRODUCTS.findIndex(p => p.id === idNum);
         if (idx !== -1) {
           PRODUCTS[idx] = { id: idNum, ...payload };
-          showToast('Product updated');
+          showToast('Product & costing updated');
         }
       } else {
         const nextId = PRODUCTS.reduce((m, p) => Math.max(m, p.id), 0) + 1;
@@ -1046,6 +1377,7 @@
       persistProducts();
       resetAdminForm();
       renderAdminTable();
+      renderAdminDashboard();
       applyFilters();
     }
 
@@ -1056,13 +1388,18 @@
       document.getElementById('ap-name').value = p.name;
       document.getElementById('ap-category').value = p.category;
       document.getElementById('ap-wood').value = p.wood;
-      document.getElementById('ap-price').value = p.price;
+      document.getElementById('ap-stock').value = p.stock ?? 0;
+      document.getElementById('ap-inv-cost').value = p.inventoryCost ?? 0;
+      document.getElementById('ap-labour-cost').value = p.labourCost ?? 0;
+      document.getElementById('ap-overhead-cost').value = p.overheadCost ?? 0;
+      document.getElementById('ap-price').value = p.price ?? 0;
       document.getElementById('ap-dims').value = p.dims || '';
       document.getElementById('ap-img').value = p.img;
       document.getElementById('ap-desc').value = p.desc || '';
-      document.getElementById('admin-form-title').textContent = 'Edit Product';
+      document.getElementById('admin-form-title').textContent = 'Edit Product & Costing';
       document.getElementById('admin-submit-btn').textContent = 'Save Changes';
       document.getElementById('admin-cancel-edit').classList.remove('hidden');
+      updateLiveCostPreview();
       document.getElementById('ap-name').focus();
     }
 
@@ -1073,6 +1410,7 @@
       cart = cart.filter(c => c.id !== id);
       persistProducts();
       renderAdminTable();
+      renderAdminDashboard();
       applyFilters();
       updateCartUI();
       document.getElementById('wishlist-count').textContent = wishlist.length;
@@ -1082,9 +1420,32 @@
     function resetAdminForm() {
       document.getElementById('admin-product-form').reset();
       document.getElementById('ap-id').value = '';
+      document.getElementById('ap-stock').value = 1;
+      document.getElementById('ap-inv-cost').value = 0;
+      document.getElementById('ap-labour-cost').value = 0;
+      document.getElementById('ap-overhead-cost').value = 0;
+      document.getElementById('ap-price').value = 0;
       document.getElementById('admin-form-title').textContent = 'Add New Product';
       document.getElementById('admin-submit-btn').textContent = '+ Add Product to Store';
       document.getElementById('admin-cancel-edit').classList.add('hidden');
+      updateLiveCostPreview();
+    }
+
+    function exportCatalogCSV() {
+      const headers = ['ID','Name','Category','Wood','Stock','InventoryCost','LabourCost','OverheadCost','FinalCost','SalePrice','UnitProfit','PurchaseValue','SaleValue','TotalProfit','MarginPct'];
+      const rows = PRODUCTS.map(p => {
+        const m = calcProductMetrics(p);
+        return [p.id, `"${p.name.replace(/"/g,'""')}"`, p.category, p.wood, m.stock, m.invCost, m.labourCost, m.overheadCost, m.finalCost, m.salePrice, m.unitProfit, m.purchaseValue, m.saleValue, m.totalProfit, m.marginPct.toFixed(1)].join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kapil-furniture-costing.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Costing exported as CSV');
     }
 
     function exportCatalogJSON() {
@@ -1109,6 +1470,7 @@
             PRODUCTS = data;
             persistProducts();
             renderAdminTable();
+            renderAdminDashboard();
             applyFilters();
             showToast('Catalog imported successfully');
           } else {
@@ -1123,15 +1485,15 @@
     }
 
     function resetCatalogDefaults() {
-      if (!confirm('Reset the catalog back to the original 8 demo products?')) return;
+      if (!confirm('Reset the catalog and costing back to the original 8 demo products?')) return;
       PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
       persistProducts();
       resetAdminForm();
       renderAdminTable();
+      renderAdminDashboard();
       applyFilters();
       showToast('Catalog reset to defaults');
     }
-
 
     // === BILINGUAL SUPPORT (English default / Nepali) ===
     const LANG_KEY = 'kapil_furniture_lang_v1';
