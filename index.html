@@ -409,7 +409,15 @@
           <div class="space-y-2 text-xs text-walnut/75 border-t border-sand pt-4 mb-6">
             <div><span class="font-semibold text-walnut">Wood Finish:</span> <span id="qv-wood"></span></div>
             <div><span class="font-semibold text-walnut">Dimensions:</span> <span id="qv-dims"></span></div>
+            <div><span class="font-semibold text-walnut">Unique ID:</span> <span id="qv-uid" class="font-mono font-semibold text-walnut bg-cream px-1.5 py-0.5 rounded-sm border border-sand"></span></div>
             <div><span class="font-semibold text-walnut">Lead Time:</span> 2–3 Weeks (Made to Order)</div>
+            <div class="pt-3 flex items-center gap-3">
+              <img id="qv-qr" src="" alt="Product QR Code" class="w-16 h-16 border border-sand rounded-sm bg-white p-1" />
+              <div class="text-[11px] text-walnut/70 leading-snug">
+                <div class="font-semibold text-walnut">Inventory QR Tag</div>
+                <div>Scan to verify product identity & specifications.</div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
@@ -645,6 +653,13 @@
               <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Product Name *</label>
               <input required id="ap-name" type="text" placeholder="e.g., Royal Teak Sofa" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
             </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Unique Identity Code (UID / QR)</label>
+              <div class="flex gap-2">
+                <input id="ap-uid" type="text" placeholder="Auto-generated if left blank" class="flex-1 bg-white border border-sand px-3 py-1.5 text-sm font-mono rounded-sm focus:outline-none focus:border-brass" />
+                <button type="button" onclick="fillAutoUID()" class="px-2.5 py-1.5 bg-cream hover:bg-sand border border-sand text-[10px] uppercase tracking-wider font-medium rounded-sm transition whitespace-nowrap">Auto ID</button>
+              </div>
+            </div>
             <div class="grid grid-cols-3 gap-2.5">
               <div>
                 <label class="block text-[10px] uppercase tracking-wider text-walnut/80 mb-1">Category *</label>
@@ -734,7 +749,7 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-cream border-b border-sand text-[10px] uppercase tracking-wider text-walnut/75">
-                  <th class="py-2.5 px-3">Product</th>
+                  <th class="py-2.5 px-3">Product & UID</th>
                   <th class="py-2.5 px-2 text-center">Stock</th>
                   <th class="py-2.5 px-2 text-right hidden md:table-cell">Inv. Cost</th>
                   <th class="py-2.5 px-2 text-right hidden md:table-cell">Labour</th>
@@ -757,6 +772,32 @@
     </div>
   </div>
 
+  <!-- Printable QR Identity Label Modal -->
+  <div id="qr-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-alabaster max-w-sm w-full rounded-sm shadow-2xl border border-sand overflow-hidden fade-in">
+      <div class="bg-walnut text-alabaster px-5 py-3 flex items-center justify-between">
+        <span class="font-serif text-lg">Inventory QR Label</span>
+        <button onclick="closeQRModal()" class="text-xl text-alabaster/80 hover:text-brass leading-none">&times;</button>
+      </div>
+      <div id="qr-print-area" class="p-6 text-center bg-white m-4 border-2 border-dashed border-sand rounded-sm">
+        <div class="text-[10px] uppercase tracking-[0.25em] text-brass font-semibold mb-1">Kapil Furniture</div>
+        <h4 id="qr-modal-name" class="font-serif text-base font-semibold text-walnut leading-snug mb-3"></h4>
+        <img id="qr-modal-img" src="" alt="QR Code" class="w-44 h-44 mx-auto border border-sand p-2 bg-white rounded-sm mb-3" />
+        <div id="qr-modal-uid" class="font-mono text-sm font-bold tracking-wider text-walnut bg-cream py-1 px-3 inline-block rounded-sm border border-sand mb-2"></div>
+        <div id="qr-modal-meta" class="text-xs text-walnut/75"></div>
+        <div id="qr-modal-price" class="text-sm font-semibold text-walnut mt-1"></div>
+      </div>
+      <div class="px-5 pb-5 flex gap-3">
+        <button onclick="printQRLabel()" class="flex-1 bg-walnut hover:bg-walnut-light text-alabaster py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+          Print Label
+        </button>
+        <button onclick="closeQRModal()" class="flex-1 border border-sand hover:bg-cream text-walnut py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-walnut text-alabaster text-xs tracking-wide px-5 py-3 rounded-sm shadow-xl z-50 opacity-0 pointer-events-none transition duration-300">
     Added to cart
@@ -766,6 +807,7 @@
     const DEFAULT_PRODUCTS = [
       {
         id: 1,
+        uid: "KF-LIV-0001",
         name: "Aurelia Teakwood 3-Seater Sofa",
         category: "Living Room",
         wood: "Teak",
@@ -780,6 +822,7 @@
       },
       {
         id: 2,
+        uid: "KF-DIN-0002",
         name: "Veda Live-Edge Dining Table",
         category: "Dining",
         wood: "Sheesham",
@@ -794,6 +837,7 @@
       },
       {
         id: 3,
+        uid: "KF-BED-0003",
         name: "Sovereign Low-Profile King Bed",
         category: "Bedroom",
         wood: "Walnut",
@@ -808,6 +852,7 @@
       },
       {
         id: 4,
+        uid: "KF-OFC-0004",
         name: "Atelier Executive Study Desk",
         category: "Office",
         wood: "Walnut",
@@ -822,6 +867,7 @@
       },
       {
         id: 5,
+        uid: "KF-STR-0005",
         name: "Kala Fluted Sideboard Console",
         category: "Storage",
         wood: "Teak",
@@ -836,6 +882,7 @@
       },
       {
         id: 6,
+        uid: "KF-LIV-0006",
         name: "Solstice Cane Lounge Chair",
         category: "Living Room",
         wood: "Oak",
@@ -850,6 +897,7 @@
       },
       {
         id: 7,
+        uid: "KF-BED-0007",
         name: "Heritage 4-Door Solid Wardrobe",
         category: "Bedroom",
         wood: "Sheesham",
@@ -864,6 +912,7 @@
       },
       {
         id: 8,
+        uid: "KF-DIN-0008",
         name: "Nordic Oak Round Dining Table",
         category: "Dining",
         wood: "Oak",
@@ -880,12 +929,35 @@
 
     const STORAGE_KEY = 'kapil_furniture_products_v1';
 
+    function generateUID(category, idNum) {
+      const prefixMap = {
+        'Living Room': 'LIV',
+        'Bedroom': 'BED',
+        'Dining': 'DIN',
+        'Office': 'OFC',
+        'Storage': 'STR'
+      };
+      const catCode = prefixMap[category] || 'GEN';
+      const padded = String(idNum).padStart(4, '0');
+      return `KF-${catCode}-${padded}`;
+    }
+
+    function getQRCodeURL(p, size = 160) {
+      const payload = `UID: ${p.uid || generateUID(p.category, p.id)} | ${p.name} | ${p.category} | ${p.wood} | Price: INR ${p.price}`;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(payload)}`;
+    }
+
     function loadProducts() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(item => ({
+              ...item,
+              uid: item.uid || generateUID(item.category, item.id)
+            }));
+          }
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
@@ -965,7 +1037,7 @@
       let filtered = PRODUCTS.filter(p => {
         const matchCat = activeCategory === 'All' || p.category === activeCategory;
         const matchWood = wood === 'All' || p.wood === wood;
-        const matchSearch = !search || p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || p.wood.toLowerCase().includes(search);
+        const matchSearch = !search || (p.uid && p.uid.toLowerCase().includes(search)) || p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || p.wood.toLowerCase().includes(search);
         return matchCat && matchWood && matchSearch;
       });
 
@@ -1110,6 +1182,8 @@
       document.getElementById('qv-desc').textContent = p.desc;
       document.getElementById('qv-wood').textContent = p.wood;
       document.getElementById('qv-dims').textContent = p.dims;
+      document.getElementById('qv-uid').textContent = p.uid || generateUID(p.category, p.id);
+      document.getElementById('qv-qr').src = getQRCodeURL(p, 160);
       document.getElementById('qv-add-cart').onclick = () => { addToCart(p.id); closeQuickView(); };
       document.getElementById('qv-whatsapp').href = `https://wa.me/919800000000?text=Hello%20Kapil%20Furniture,%20I%20am%20interested%20in%20the%20${encodeURIComponent(p.name)}%20(${formatINR(p.price)}).`;
       const modal = document.getElementById('quickview-modal');
@@ -1267,7 +1341,7 @@
         const m = calcProductMetrics(p);
         return `
           <tr class="hover:bg-cream/40">
-            <td class="py-2 px-2.5 font-medium text-walnut">${p.name}</td>
+            <td class="py-2 px-2.5 font-medium text-walnut">${p.name} <span class="ml-1 text-[10px] font-mono text-walnut/60 bg-cream px-1 rounded">${p.uid || generateUID(p.category, p.id)}</span></td>
             <td class="py-2 px-2.5 text-right ${m.stock <= 3 ? 'text-red-600 font-semibold' : ''}">${m.stock}</td>
             <td class="py-2 px-2.5 text-right">${formatINR(m.invCost)}</td>
             <td class="py-2 px-2.5 text-right">${formatINR(m.labourCost)}</td>
@@ -1306,7 +1380,7 @@
     function renderAdminTable() {
       const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
       const filtered = PRODUCTS.filter(p =>
-        !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.wood.toLowerCase().includes(q)
+        !q || (p.uid && p.uid.toLowerCase().includes(q)) || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.wood.toLowerCase().includes(q)
       );
       document.getElementById('admin-total-count').textContent = PRODUCTS.length;
       const tbody = document.getElementById('admin-table-body');
@@ -1323,7 +1397,10 @@
               <img src="${p.img}" alt="${p.name}" class="w-9 h-9 object-cover rounded-sm shrink-0 bg-cream border border-sand" onerror="this.src='https://via.placeholder.com/80?text=No+Img'" />
               <div>
                 <div class="font-medium text-walnut leading-snug">${p.name}</div>
-                <div class="text-[10px] text-walnut/60">${p.category} &bull; ${p.wood}</div>
+                <div class="text-[10px] text-walnut/60 flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono bg-cream border border-sand px-1 rounded text-walnut/80">${p.uid || generateUID(p.category, p.id)}</span>
+                  <span>${p.category} &bull; ${p.wood}</span>
+                </div>
               </div>
             </div>
           </td>
@@ -1337,6 +1414,7 @@
             <div class="text-[9px] font-normal text-walnut/60">${m.marginPct.toFixed(0)}%</div>
           </td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openQRModal(${p.id})" title="View & Print QR Tag" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-amber-50 text-walnut border border-brass/40 hover:bg-brass hover:text-white rounded-sm transition">QR</button>
             <button onclick="editAdminProduct(${p.id})" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-cream hover:bg-brass hover:text-white rounded-sm transition">Edit</button>
             <button onclick="deleteAdminProduct(${p.id})" class="text-[10px] uppercase tracking-wider px-2 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-sm transition">Del</button>
           </td>
@@ -1348,7 +1426,11 @@
     function saveAdminProduct(e) {
       e.preventDefault();
       const idVal = document.getElementById('ap-id').value;
+      const catVal = document.getElementById('ap-category').value;
+      const customUid = document.getElementById('ap-uid').value.trim();
+      const targetId = idVal ? parseInt(idVal, 10) : (PRODUCTS.reduce((m, p) => Math.max(m, p.id), 0) + 1);
       const payload = {
+        uid: customUid || generateUID(catVal, targetId),
         name: document.getElementById('ap-name').value.trim(),
         category: document.getElementById('ap-category').value,
         wood: document.getElementById('ap-wood').value,
@@ -1386,6 +1468,7 @@
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       document.getElementById('ap-id').value = p.id;
+      document.getElementById('ap-uid').value = p.uid || generateUID(p.category, p.id);
       document.getElementById('ap-name').value = p.name;
       document.getElementById('ap-category').value = p.category;
       document.getElementById('ap-wood').value = p.wood;
@@ -1421,6 +1504,7 @@
     function resetAdminForm() {
       document.getElementById('admin-product-form').reset();
       document.getElementById('ap-id').value = '';
+      document.getElementById('ap-uid').value = '';
       document.getElementById('ap-stock').value = 1;
       document.getElementById('ap-inv-cost').value = 0;
       document.getElementById('ap-labour-cost').value = 0;
@@ -1433,10 +1517,10 @@
     }
 
     function exportCatalogCSV() {
-      const headers = ['ID','Name','Category','Wood','Stock','InventoryCost','LabourCost','OverheadCost','FinalCost','SalePrice','UnitProfit','PurchaseValue','SaleValue','TotalProfit','MarginPct'];
+      const headers = ['ID','UID','Name','Category','Wood','Stock','InventoryCost','LabourCost','OverheadCost','FinalCost','SalePrice','UnitProfit','PurchaseValue','SaleValue','TotalProfit','MarginPct'];
       const rows = PRODUCTS.map(p => {
         const m = calcProductMetrics(p);
-        return [p.id, `"${p.name.replace(/"/g,'""')}"`, p.category, p.wood, m.stock, m.invCost, m.labourCost, m.overheadCost, m.finalCost, m.salePrice, m.unitProfit, m.purchaseValue, m.saleValue, m.totalProfit, m.marginPct.toFixed(1)].join(',');
+        return [p.id, (p.uid || generateUID(p.category, p.id)), `"${p.name.replace(/"/g,'""')}"`, p.category, p.wood, m.stock, m.invCost, m.labourCost, m.overheadCost, m.finalCost, m.salePrice, m.unitProfit, m.purchaseValue, m.saleValue, m.totalProfit, m.marginPct.toFixed(1)].join(',');
       });
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1494,6 +1578,44 @@
       renderAdminDashboard();
       applyFilters();
       showToast('Catalog reset to defaults');
+    }
+
+    function fillAutoUID() {
+      const cat = document.getElementById('ap-category').value;
+      const idVal = document.getElementById('ap-id').value;
+      const idNum = idVal ? parseInt(idVal, 10) : (PRODUCTS.reduce((m, p) => Math.max(m, p.id), 0) + 1);
+      document.getElementById('ap-uid').value = generateUID(cat, idNum);
+    }
+
+    function openQRModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const uid = p.uid || generateUID(p.category, p.id);
+      document.getElementById('qr-modal-name').textContent = p.name;
+      document.getElementById('qr-modal-uid').textContent = uid;
+      document.getElementById('qr-modal-meta').textContent = `${p.category} • ${p.wood} • Stock: ${p.stock ?? 0}`;
+      document.getElementById('qr-modal-price').textContent = `Sale Price: ${formatINR(p.price)}`;
+      document.getElementById('qr-modal-img').src = getQRCodeURL(p, 220);
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQRModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function printQRLabel() {
+      const content = document.getElementById('qr-print-area').innerHTML;
+      const win = window.open('', '_blank', 'width=380,height=520');
+      win.document.write(`
+        <html><head><title>Print QR Label</title>
+        <style>body{font-family:Inter,sans-serif;text-align:center;padding:24px;}img{width:180px;height:180px;margin:10px auto;display:block;border:1px solid #ddd;padding:6px;}</style>
+        </head><body>${content}<script>window.onload=function(){window.print();window.close();}<\/script></body></html>
+      `);
+      win.document.close();
     }
 
     // === BILINGUAL SUPPORT (English default / Nepali) ===
