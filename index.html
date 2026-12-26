@@ -102,6 +102,10 @@
           <span class="hidden sm:inline">Cart</span>
           <span id="cart-count" class="bg-brass text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none">0</span>
         </button>
+        <button onclick="openAdminPanel()" title="Backend Admin Panel" class="flex items-center gap-1.5 border border-brass/60 text-walnut hover:bg-brass hover:text-white px-3 py-2 rounded-sm transition text-xs uppercase tracking-wider font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span class="hidden md:inline">Admin</span>
+        </button>
       </div>
     </div>
 
@@ -489,13 +493,131 @@
     </div>
   </aside>
 
+
+  <!-- Backend Admin Panel Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-alabaster w-full max-w-6xl max-h-[92vh] rounded-sm shadow-2xl flex flex-col overflow-hidden fade-in border border-sand">
+      <!-- Admin Header -->
+      <div class="bg-walnut text-alabaster px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.25em] text-brass font-medium">Backend Management</p>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold">Product Catalog Admin</h3>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="exportCatalogJSON()" class="hidden sm:inline-flex items-center gap-1.5 border border-alabaster/30 hover:border-brass hover:text-brass px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
+            Export JSON
+          </button>
+          <label class="hidden sm:inline-flex items-center gap-1.5 border border-alabaster/30 hover:border-brass hover:text-brass px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition cursor-pointer">
+            Import JSON
+            <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden" />
+          </label>
+          <button onclick="resetCatalogDefaults()" class="hidden md:inline-flex items-center gap-1.5 border border-red-400/50 text-red-200 hover:bg-red-600 hover:text-white px-3 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">
+            Reset
+          </button>
+          <button onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-brass text-white flex items-center justify-center text-xl leading-none transition">&times;</button>
+        </div>
+      </div>
+
+      <!-- Admin Body: 2 Columns (Form + Table) -->
+      <div class="flex-1 overflow-y-auto grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-sand">
+        <!-- Left: Add / Edit Product Form -->
+        <div class="lg:col-span-4 p-5 sm:p-6 bg-cream/60">
+          <div class="flex items-center justify-between mb-4">
+            <h4 id="admin-form-title" class="font-serif text-lg font-semibold text-walnut">Add New Product</h4>
+            <button id="admin-cancel-edit" onclick="resetAdminForm()" class="hidden text-xs uppercase tracking-wider text-brass hover:text-walnut underline">Cancel Edit</button>
+          </div>
+          <form id="admin-product-form" onsubmit="saveAdminProduct(event)" class="space-y-3.5">
+            <input type="hidden" id="ap-id" value="" />
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Product Name *</label>
+              <input required id="ap-name" type="text" placeholder="e.g., Royal Teak Sofa" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Category *</label>
+                <select required id="ap-category" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass">
+                  <option value="Living Room">Living Room</option>
+                  <option value="Bedroom">Bedroom</option>
+                  <option value="Dining">Dining</option>
+                  <option value="Office">Office</option>
+                  <option value="Storage">Storage</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Wood Finish *</label>
+                <select required id="ap-wood" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass">
+                  <option value="Teak">Teak</option>
+                  <option value="Sheesham">Sheesham</option>
+                  <option value="Walnut">Walnut</option>
+                  <option value="Oak">Oak</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Price (₹) *</label>
+                <input required id="ap-price" type="number" min="0" step="100" placeholder="45000" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Dimensions</label>
+                <input id="ap-dims" type="text" placeholder="180 × 90 × 75 cm" class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Image URL *</label>
+              <input required id="ap-img" type="url" placeholder="https://images.unsplash.com/..." class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-walnut/80 mb-1">Description</label>
+              <textarea id="ap-desc" rows="3" placeholder="Brief description of craftsmanship and finish..." class="w-full bg-white border border-sand px-3 py-2 text-sm rounded-sm focus:outline-none focus:border-brass"></textarea>
+            </div>
+            <button type="submit" id="admin-submit-btn" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-2.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+              + Add Product to Store
+            </button>
+          </form>
+          <p class="text-[11px] text-walnut/60 mt-4 leading-relaxed">
+            Changes are saved automatically in your browser (<code class="bg-sand/60 px-1 rounded">localStorage</code>) and immediately update the live storefront. Use <strong>Export JSON</strong> to back up or share your catalog.
+          </p>
+        </div>
+
+        <!-- Right: Product Inventory List -->
+        <div class="lg:col-span-8 p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="font-serif text-lg font-semibold text-walnut">Inventory (<span id="admin-total-count">0</span> items)</h4>
+            </div>
+            <input id="admin-search" type="text" oninput="renderAdminTable()" placeholder="Filter inventory by name, wood, or category..."
+              class="w-full sm:w-72 bg-white border border-sand px-3 py-1.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+          </div>
+
+          <div class="overflow-x-auto border border-sand rounded-sm bg-white">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-cream border-b border-sand text-[11px] uppercase tracking-wider text-walnut/75">
+                  <th class="py-2.5 px-3">Product</th>
+                  <th class="py-2.5 px-3 hidden sm:table-cell">Category</th>
+                  <th class="py-2.5 px-3 hidden md:table-cell">Wood</th>
+                  <th class="py-2.5 px-3 text-right">Price</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-sand/70">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-walnut text-alabaster text-xs tracking-wide px-5 py-3 rounded-sm shadow-xl z-50 opacity-0 pointer-events-none transition duration-300">
     Added to cart
   </div>
 
   <script>
-    const PRODUCTS = [
+    const DEFAULT_PRODUCTS = [
       {
         id: 1,
         name: "Aurelia Teakwood 3-Seater Sofa",
@@ -578,6 +700,24 @@
       }
     ];
 
+    const STORAGE_KEY = 'kapil_furniture_products_v1';
+
+    function loadProducts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    }
+
+    function persistProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(PRODUCTS));
+    }
+
+    let PRODUCTS = loadProducts();
     let activeCategory = 'All';
     let cart = [];
     let wishlist = [];
@@ -822,6 +962,169 @@
       e.preventDefault();
       document.getElementById('booking-confirm').classList.remove('hidden');
       e.target.reset();
+    }
+
+
+    // === BACKEND ADMIN PANEL LOGIC ===
+    function openAdminPanel() {
+      renderAdminTable();
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminPanel() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.wood.toLowerCase().includes(q)
+      );
+      document.getElementById('admin-total-count').textContent = PRODUCTS.length;
+      const tbody = document.getElementById('admin-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-walnut/60 text-sm">No products found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-cream/40 transition">
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-3">
+              <img src="${p.img}" alt="${p.name}" class="w-10 h-10 object-cover rounded-sm shrink-0 bg-cream border border-sand" onerror="this.src='https://via.placeholder.com/80?text=No+Img'" />
+              <div>
+                <div class="font-medium text-walnut leading-snug">${p.name}</div>
+                <div class="text-[11px] text-walnut/60 sm:hidden">${p.category} &bull; ${p.wood}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 hidden sm:table-cell text-xs text-walnut/80">${p.category}</td>
+          <td class="py-2.5 px-3 hidden md:table-cell text-xs text-walnut/80">${p.wood}</td>
+          <td class="py-2.5 px-3 text-right font-medium text-walnut whitespace-nowrap">${formatINR(p.price)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="editAdminProduct(${p.id})" class="text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cream hover:bg-brass hover:text-white rounded-sm transition">Edit</button>
+            <button onclick="deleteAdminProduct(${p.id})" class="text-[11px] uppercase tracking-wider px-2.5 py-1 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-sm transition">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveAdminProduct(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('ap-id').value;
+      const payload = {
+        name: document.getElementById('ap-name').value.trim(),
+        category: document.getElementById('ap-category').value,
+        wood: document.getElementById('ap-wood').value,
+        price: parseInt(document.getElementById('ap-price').value, 10) || 0,
+        dims: document.getElementById('ap-dims').value.trim() || 'Custom sizing available',
+        img: document.getElementById('ap-img').value.trim(),
+        desc: document.getElementById('ap-desc').value.trim() || 'Handcrafted solid wood furniture piece.'
+      };
+
+      if (idVal) {
+        const idNum = parseInt(idVal, 10);
+        const idx = PRODUCTS.findIndex(p => p.id === idNum);
+        if (idx !== -1) {
+          PRODUCTS[idx] = { id: idNum, ...payload };
+          showToast('Product updated');
+        }
+      } else {
+        const nextId = PRODUCTS.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+        PRODUCTS.unshift({ id: nextId, ...payload });
+        showToast('Product added to catalog');
+      }
+
+      persistProducts();
+      resetAdminForm();
+      renderAdminTable();
+      applyFilters();
+    }
+
+    function editAdminProduct(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('ap-id').value = p.id;
+      document.getElementById('ap-name').value = p.name;
+      document.getElementById('ap-category').value = p.category;
+      document.getElementById('ap-wood').value = p.wood;
+      document.getElementById('ap-price').value = p.price;
+      document.getElementById('ap-dims').value = p.dims || '';
+      document.getElementById('ap-img').value = p.img;
+      document.getElementById('ap-desc').value = p.desc || '';
+      document.getElementById('admin-form-title').textContent = 'Edit Product';
+      document.getElementById('admin-submit-btn').textContent = 'Save Changes';
+      document.getElementById('admin-cancel-edit').classList.remove('hidden');
+      document.getElementById('ap-name').focus();
+    }
+
+    function deleteAdminProduct(id) {
+      if (!confirm('Remove this product from your catalog?')) return;
+      PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+      wishlist = wishlist.filter(w => w !== id);
+      cart = cart.filter(c => c.id !== id);
+      persistProducts();
+      renderAdminTable();
+      applyFilters();
+      updateCartUI();
+      document.getElementById('wishlist-count').textContent = wishlist.length;
+      showToast('Product deleted');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('admin-product-form').reset();
+      document.getElementById('ap-id').value = '';
+      document.getElementById('admin-form-title').textContent = 'Add New Product';
+      document.getElementById('admin-submit-btn').textContent = '+ Add Product to Store';
+      document.getElementById('admin-cancel-edit').classList.add('hidden');
+    }
+
+    function exportCatalogJSON() {
+      const blob = new Blob([JSON.stringify(PRODUCTS, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kapil-furniture-catalog.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Catalog exported as JSON');
+    }
+
+    function importCatalogJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            PRODUCTS = data;
+            persistProducts();
+            renderAdminTable();
+            applyFilters();
+            showToast('Catalog imported successfully');
+          } else {
+            alert('Invalid JSON format. Expected an array of products.');
+          }
+        } catch {
+          alert('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetCatalogDefaults() {
+      if (!confirm('Reset the catalog back to the original 8 demo products?')) return;
+      PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      persistProducts();
+      resetAdminForm();
+      renderAdminTable();
+      applyFilters();
+      showToast('Catalog reset to defaults');
     }
 
     // Initialize
