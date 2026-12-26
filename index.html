@@ -33,8 +33,8 @@
   <style>
     html { scroll-behavior: smooth; }
     body { background-color: #FAF8F5; color: #2C1E16; font-family: 'Inter', sans-serif; }
-    body.lang-ne { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
-    body.lang-ne .font-serif { font-family: 'Noto Sans Devanagari', 'Playfair Display', serif; }
+    body.lang-ne, body.lang-bho { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+    body.lang-ne .font-serif, body.lang-bho .font-serif { font-family: 'Noto Sans Devanagari', 'Playfair Display', serif; }
     .font-serif { font-family: 'Playfair Display', Georgia, serif; }
     .drawer-transition { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     .fade-in { animation: fadeIn 0.35s ease-out; }
@@ -94,6 +94,7 @@
         <div class="flex items-center border border-sand bg-cream rounded-sm p-0.5 text-[11px] font-medium" role="group" aria-label="Language selector">
           <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-sm bg-walnut text-alabaster transition">EN</button>
           <button id="lang-btn-ne" onclick="setLanguage('ne')" class="px-2 py-1 rounded-sm text-walnut hover:text-brass transition">नेपाली</button>
+          <button id="lang-btn-bho" onclick="setLanguage('bho')" class="px-2 py-1 rounded-sm text-walnut hover:text-brass transition">भोजपुरी</button>
         </div>
         <button onclick="toggleSearch()" aria-label="Search" class="p-2 text-walnut hover:text-brass transition rounded-full hover:bg-cream">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1551,14 +1552,41 @@
         savedWishlist: 'मनपर्ने सूची',
         subtotal: 'जम्मा रकम',
         checkoutWhatsApp: 'व्हाट्सएपबाट अर्डर पूरा गर्नुहोस्'
+      },
+      bho: {
+        announcement: '₹४५,००० से ऊपर के ऑर्डर पर फ्री डिलीवरी आ एसेम्बली  |  अपना मन मुताबिक कस्टम डिजाइन उपलब्ध बा',
+        navCategories: 'श्रेणी',
+        navCollections: 'कलेक्शन',
+        navHeritage: 'हमार इतिहास',
+        navBookShowroom: 'शोरूम बुक करीं',
+        navContact: 'संपर्क',
+        cartBtn: 'कार्ट',
+        adminBtn: 'एडमिन',
+        heroEyebrow: '१९८५ से परम्परागत बढ़ईगीरी आ काठ के कला',
+        heroTitle: 'बढ़िया रहन-सहन खातिर मजबूत आ शानदार सागवान फर्नीचर',
+        heroSubtitle: 'बर्मा टीक, शीशम आ अमेरिकन वालनट से हाथ से तैयार। हर फर्नीचर कुशल कारीगर लोग पीढ़ियन तक चले खातिर बनावेला।',
+        heroCtaPrimary: 'कलेक्शन देखीं',
+        heroCtaSecondary: 'शोरूम घूमे खातिर बुक करीं',
+        catEyebrow: 'सजल कमरा',
+        catTitle: 'श्रेणी के हिसाब से खरीदीं',
+        viewAll: 'सभ डिजाइन देखीं',
+        catalogEyebrow: 'खास डिजाइन',
+        catalogTitle: 'हमार प्रमुख कलेक्शन',
+        catalogSubtitle: 'कमरा, लकड़ी के फिनिश भा दाम के हिसाब से छांटीं आ अपना घर खातिर सही साइज बनवाईं।',
+        heritageTitle: 'हाथ से बनल, समय से आगे चले वाला मजबूत फर्नीचर',
+        yourCart: 'राउर कार्ट',
+        savedWishlist: 'पसंद के लिस्ट',
+        subtotal: 'कुल रकम',
+        checkoutWhatsApp: 'व्हाट्सएप पर ऑर्डर पूरा करीं'
       }
     };
 
     function setLanguage(lang) {
-      currentLang = lang === 'ne' ? 'ne' : 'en';
+      currentLang = (lang === 'ne' || lang === 'bho') ? lang : 'en';
       localStorage.setItem(LANG_KEY, currentLang);
       document.documentElement.lang = currentLang;
       document.body.classList.toggle('lang-ne', currentLang === 'ne');
+      document.body.classList.toggle('lang-bho', currentLang === 'bho');
 
       const dict = I18N[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1566,17 +1594,13 @@
         if (dict[key]) el.textContent = dict[key];
       });
 
-      const btnEn = document.getElementById('lang-btn-en');
-      const btnNe = document.getElementById('lang-btn-ne');
-      if (btnEn && btnNe) {
-        if (currentLang === 'en') {
-          btnEn.className = 'px-2 py-1 rounded-sm bg-walnut text-alabaster transition';
-          btnNe.className = 'px-2 py-1 rounded-sm text-walnut hover:text-brass transition';
-        } else {
-          btnNe.className = 'px-2 py-1 rounded-sm bg-walnut text-alabaster transition';
-          btnEn.className = 'px-2 py-1 rounded-sm text-walnut hover:text-brass transition';
-        }
-      }
+      ['en', 'ne', 'bho'].forEach(code => {
+        const btn = document.getElementById('lang-btn-' + code);
+        if (!btn) return;
+        btn.className = (code === currentLang)
+          ? 'px-2 py-1 rounded-sm bg-walnut text-alabaster transition'
+          : 'px-2 py-1 rounded-sm text-walnut hover:text-brass transition';
+      });
     }
 
     // Initialize
