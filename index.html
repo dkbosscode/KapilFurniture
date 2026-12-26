@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kapil Furniture — Handcrafted Luxury & Solid Wood Interiors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            walnut: '#2C1E16',
+            'walnut-light': '#433025',
+            brass: '#B88A44',
+            'brass-hover': '#9F7434',
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE9',
+            sand: '#E6DFD5',
+            charcoal: '#1E1B18'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #FAF8F5; color: #2C1E16; font-family: 'Inter', sans-serif; }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .drawer-transition { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .fade-in { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F3EFE9; }
+    ::-webkit-scrollbar-thumb { background: #C8BBA8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B88A44; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brass/20 selection:text-walnut">
+
+  <!-- Announcement Bar -->
+  <div class="bg-walnut text-alabaster text-xs tracking-widest uppercase py-2.5 px-4 text-center">
+    <span>Complimentary White-Glove Delivery & Assembly on Orders Above ₹45,000 &nbsp;|&nbsp; Bespoke Customization Available</span>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-alabaster/95 backdrop-blur-md border-b border-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 bg-walnut text-brass flex items-center justify-center font-serif font-bold text-xl tracking-wider rounded-sm group-hover:bg-walnut-light transition">
+          KF
+        </div>
+        <div class="leading-none">
+          <div class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-walnut">Kapil Furniture</div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-brass mt-1">Est. 1985 &bull; Solid Wood Craft</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-walnut/85">
+        <a href="#categories" class="hover:text-brass transition">Categories</a>
+        <div class="relative group py-2">
+          <a href="#catalog" class="hover:text-brass transition flex items-center gap-1">
+            Collections
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+          </a>
+          <div class="absolute left-0 top-full w-48 bg-white border border-sand shadow-xl rounded-sm py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+            <button onclick="quickFilter('Living Room')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Living Room</button>
+            <button onclick="quickFilter('Bedroom')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Bedroom</button>
+            <button onclick="quickFilter('Dining')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Dining Room</button>
+            <button onclick="quickFilter('Office')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Home Office</button>
+            <button onclick="quickFilter('Storage')" class="w-full text-left px-4 py-2 text-sm hover:bg-cream hover:text-brass transition">Storage & Consoles</button>
+          </div>
+        </div>
+        <a href="#heritage" class="hover:text-brass transition">Our Heritage</a>
+        <button onclick="openBookingModal()" class="hover:text-brass transition">Book Showroom</button>
+        <a href="#contact" class="hover:text-brass transition">Contact</a>
+      </nav>
+
+      <!-- Action Icons -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <button onclick="toggleSearch()" aria-label="Search" class="p-2 text-walnut hover:text-brass transition rounded-full hover:bg-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+
+        <button onclick="toggleWishlistDrawer()" aria-label="Wishlist" class="relative p-2 text-walnut hover:text-brass transition rounded-full hover:bg-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="wishlist-count" class="absolute -top-0.5 -right-0.5 bg-brass text-white text-[10px] font-semibold w-4.5 h-4.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <button onclick="toggleCartDrawer()" aria-label="Shopping Cart" class="relative flex items-center gap-2 bg-walnut text-alabaster px-3.5 py-2 rounded-sm hover:bg-walnut-light transition text-sm font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-count" class="bg-brass text-white text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div id="search-bar" class="hidden border-t border-sand bg-cream/90 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center gap-3">
+        <input id="global-search" type="text" placeholder="Search sofas, dining tables, teakwood beds, study desks..."
+          oninput="applyFilters()"
+          class="w-full bg-white border border-sand px-4 py-2.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+        <button onclick="clearSearch()" class="text-xs uppercase tracking-wider text-walnut/70 hover:text-walnut px-2">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative h-[82vh] min-h-[540px] max-h-[820px] flex items-center overflow-hidden bg-walnut">
+    <img src="https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1800&q=85"
+         alt="Luxury handcrafted solid wood living room"
+         class="absolute inset-0 w-full h-full object-cover opacity-60" />
+    <div class="absolute inset-0 bg-gradient-to-r from-walnut/90 via-walnut/65 to-transparent"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="max-w-2xl fade-in">
+        <p class="text-brass text-xs sm:text-sm uppercase tracking-[0.28em] font-medium mb-4">Heirloom Craftsmanship Since 1985</p>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-alabaster font-semibold leading-tight mb-6">
+          Timeless Solid Wood Furniture for Refined Living
+        </h1>
+        <p class="text-alabaster/85 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
+          Hand-finished in seasoned Burma Teak, Sheesham, and American Walnut. Every piece is built to order by master artisans to anchor your home for generations.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#catalog" class="bg-brass hover:bg-brass-hover text-white px-7 py-3.5 text-sm uppercase tracking-wider font-medium rounded-sm transition shadow-lg">
+            Explore Collection
+          </a>
+          <button onclick="openBookingModal()" class="border border-alabaster/70 hover:bg-alabaster hover:text-walnut text-alabaster px-7 py-3.5 text-sm uppercase tracking-wider font-medium rounded-sm transition">
+            Book Showroom Visit
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop by Category -->
+  <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+      <div>
+        <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Curated Spaces</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut">Shop by Category</h2>
+      </div>
+      <a href="#catalog" class="text-sm font-medium text-walnut hover:text-brass underline underline-offset-4 transition">View All Designs</a>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <button onclick="quickFilter('Living Room')" class="group relative h-72 rounded-sm overflow-hidden text-left shadow-sm">
+        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80" alt="Living Room" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-alabaster">
+          <h3 class="font-serif text-xl font-medium">Living Room</h3>
+          <p class="text-xs text-alabaster/80 mt-1">Sofas, Lounge Chairs & Coffee Tables</p>
+        </div>
+      </button>
+
+      <button onclick="quickFilter('Bedroom')" class="group relative h-72 rounded-sm overflow-hidden text-left shadow-sm">
+        <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80" alt="Bedroom" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-alabaster">
+          <h3 class="font-serif text-xl font-medium">Bedroom</h3>
+          <p class="text-xs text-alabaster/80 mt-1">Platform Beds & Wardrobes</p>
+        </div>
+      </button>
+
+      <button onclick="quickFilter('Dining')" class="group relative h-72 rounded-sm overflow-hidden text-left shadow-sm">
+        <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80" alt="Dining" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-alabaster">
+          <h3 class="font-serif text-xl font-medium">Dining Room</h3>
+          <p class="text-xs text-alabaster/80 mt-1">6 & 8-Seater Solid Wood Tables</p>
+        </div>
+      </button>
+
+      <button onclick="quickFilter('Office')" class="group relative h-72 rounded-sm overflow-hidden text-left shadow-sm">
+        <img src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80" alt="Home Office" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 text-alabaster">
+          <h3 class="font-serif text-xl font-medium">Home Office</h3>
+          <p class="text-xs text-alabaster/80 mt-1">Executive Desks & Shelving</p>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Dynamic Product Catalog -->
+  <section id="catalog" class="bg-cream border-y border-sand py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-2">Signature Pieces</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut mb-3">Our Featured Collection</h2>
+        <p class="text-sm sm:text-base text-walnut/75">Filter by room, wood finish, or price to discover heirloom-grade designs ready for bespoke sizing.</p>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="bg-alabaster border border-sand rounded-sm p-4 mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+        <!-- Category Pills -->
+        <div id="category-pills" class="flex flex-wrap gap-2">
+          <button data-cat="All" class="cat-pill bg-walnut text-alabaster px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">All</button>
+          <button data-cat="Living Room" class="cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">Living Room</button>
+          <button data-cat="Bedroom" class="cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">Bedroom</button>
+          <button data-cat="Dining" class="cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">Dining</button>
+          <button data-cat="Office" class="cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">Office</button>
+          <button data-cat="Storage" class="cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition">Storage</button>
+        </div>
+
+        <!-- Wood Finish & Sort Controls -->
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="wood-filter" onchange="applyFilters()" class="bg-white border border-sand text-xs sm:text-sm px-3 py-2 rounded-sm focus:outline-none focus:border-brass">
+            <option value="All">All Wood Finishes</option>
+            <option value="Teak">Burma Teak</option>
+            <option value="Sheesham">Indian Sheesham</option>
+            <option value="Walnut">American Walnut</option>
+            <option value="Oak">Natural Oak</option>
+          </select>
+
+          <select id="sort-select" onchange="applyFilters()" class="bg-white border border-sand text-xs sm:text-sm px-3 py-2 rounded-sm focus:outline-none focus:border-brass">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Dynamically rendered by JS -->
+      </div>
+
+      <p id="no-results" class="hidden text-center text-walnut/70 py-16 font-serif text-xl">
+        No furniture pieces match your current filters. Try resetting your search.
+      </p>
+    </div>
+  </section>
+
+  <!-- Heritage Story Section -->
+  <section id="heritage" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=1000&q=80"
+             alt="Master woodworking craftsmanship"
+             class="w-full h-[460px] object-cover rounded-sm shadow-lg" />
+        <div class="absolute -bottom-6 -right-4 sm:right-6 bg-walnut text-alabaster p-6 rounded-sm shadow-xl max-w-[240px]">
+          <div class="font-serif text-3xl text-brass font-semibold">40+ Years</div>
+          <p class="text-xs text-alabaster/80 mt-1 leading-relaxed">Of kiln-seasoned solid wood joinery & bespoke architectural furniture.</p>
+        </div>
+      </div>
+
+      <div class="pt-6 lg:pt-0">
+        <p class="text-brass text-xs uppercase tracking-[0.25em] font-medium mb-3">Est. 1985 (2042 B.S.)</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-walnut leading-tight mb-6">
+          Crafted by Hand, Built to Outlast Trends
+        </h2>
+        <p class="text-walnut/80 leading-relaxed mb-5">
+          Founded in 1985, Kapil Furniture began with a simple promise: never compromise on timber quality or joinery. Every plank of teak, sheesham, and walnut is kiln-dried to optimal moisture levels to prevent warping across seasonal shifts.
+        </p>
+        <p class="text-walnut/80 leading-relaxed mb-8">
+          Today, we combine traditional mortise-and-tenon craftsmanship with contemporary minimalist silhouettes—giving architects, homeowners, and hospitality spaces furniture that feels both grounded and timeless.
+        </p>
+        <div class="grid grid-cols-3 gap-6 border-t border-sand pt-6">
+          <div>
+            <div class="font-serif text-2xl font-semibold text-walnut">12,500+</div>
+            <div class="text-xs text-walnut/70 mt-1">Homes Furnished</div>
+          </div>
+          <div>
+            <div class="font-serif text-2xl font-semibold text-walnut">10-Year</div>
+            <div class="text-xs text-walnut/70 mt-1">Structural Warranty</div>
+          </div>
+          <div>
+            <div class="font-serif text-2xl font-semibold text-walnut">100%</div>
+            <div class="text-xs text-walnut/70 mt-1">Solid Hardwood</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Value Propositions Band -->
+  <section class="bg-walnut text-alabaster py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-sm bg-brass/20 text-brass flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg mb-1">Kiln-Seasoned Wood</h3>
+          <p class="text-xs text-alabaster/75 leading-relaxed">Zero particleboard. Treated for termite and moisture resistance.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-sm bg-brass/20 text-brass flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg mb-1">Bespoke Sizing</h3>
+          <p class="text-xs text-alabaster/75 leading-relaxed">Customize dimensions, stains, and upholstery fabrics to your room.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-sm bg-brass/20 text-brass flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17H4a2 2 0 01-2-2V5a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15"/></svg>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg mb-1">White-Glove Delivery</h3>
+          <p class="text-xs text-alabaster/75 leading-relaxed">Careful in-room placement and professional assembly included.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-sm bg-brass/20 text-brass flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg mb-1">10-Year Warranty</h3>
+          <p class="text-xs text-alabaster/75 leading-relaxed">Backed by our comprehensive structural craftsmanship guarantee.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer / Contact -->
+  <footer id="contact" class="bg-charcoal text-alabaster/80 pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-alabaster/10">
+      <div>
+        <div class="font-serif text-2xl text-alabaster font-semibold mb-3">Kapil Furniture</div>
+        <p class="text-sm leading-relaxed text-alabaster/65 mb-5">
+          Handcrafted solid wood furniture combining heirloom joinery with refined contemporary living.
+        </p>
+        <a href="https://wa.me/919800000000?text=Hello%20Kapil%20Furniture%2C%20I%20would%20like%20to%20inquire%20about%20your%20collection."
+           target="_blank"
+           class="inline-flex items-center gap-2 text-xs uppercase tracking-wider bg-brass hover:bg-brass-hover text-white px-4 py-2.5 rounded-sm transition">
+          Chat on WhatsApp
+        </a>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-brass font-semibold mb-4">Collections</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><button onclick="quickFilter('Living Room')" class="hover:text-brass transition">Living Room</button></li>
+          <li><button onclick="quickFilter('Bedroom')" class="hover:text-brass transition">Bedroom</button></li>
+          <li><button onclick="quickFilter('Dining')" class="hover:text-brass transition">Dining Room</button></li>
+          <li><button onclick="quickFilter('Office')" class="hover:text-brass transition">Home Office</button></li>
+          <li><button onclick="quickFilter('Storage')" class="hover:text-brass transition">Storage & Consoles</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-brass font-semibold mb-4">Showroom</h4>
+        <p class="text-sm text-alabaster/70 leading-relaxed">
+          Main Heritage Showroom<br />
+          Open Daily: 10:30 AM – 8:00 PM<br />
+          Phone: +91 98000 00000<br />
+          Email: hello@kapilfurnitures.com
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs uppercase tracking-[0.2em] text-brass font-semibold mb-4">Private Consultation</h4>
+        <p class="text-sm text-alabaster/70 leading-relaxed mb-4">
+          Planning a new home or interior project? Reserve a 1-on-1 design walkthrough with our specialists.
+        </p>
+        <button onclick="openBookingModal()" class="text-sm text-brass underline underline-offset-4 hover:text-alabaster transition">
+          Schedule Showroom Visit &rarr;
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-alabaster/50 gap-3">
+      <p>&copy; 2026 Kapil Furniture. All rights reserved.</p>
+      <p>Designed for Luxury Solid Wood Living</p>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="quickview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-alabaster max-w-4xl w-full rounded-sm overflow-hidden shadow-2xl grid md:grid-cols-2 relative fade-in">
+      <button onclick="closeQuickView()" class="absolute top-3 right-3 z-10 w-9 h-9 bg-white/90 hover:bg-walnut hover:text-white rounded-full flex items-center justify-center transition">&times;</button>
+      <div class="bg-cream h-72 md:h-auto">
+        <img id="qv-img" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+      <div class="p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <p id="qv-category" class="text-xs uppercase tracking-[0.2em] text-brass font-medium mb-2"></p>
+          <h3 id="qv-title" class="font-serif text-2xl sm:text-3xl font-semibold text-walnut mb-2"></h3>
+          <div id="qv-price" class="text-xl font-semibold text-walnut mb-4"></div>
+          <p id="qv-desc" class="text-sm text-walnut/80 leading-relaxed mb-5"></p>
+          <div class="space-y-2 text-xs text-walnut/75 border-t border-sand pt-4 mb-6">
+            <div><span class="font-semibold text-walnut">Wood Finish:</span> <span id="qv-wood"></span></div>
+            <div><span class="font-semibold text-walnut">Dimensions:</span> <span id="qv-dims"></span></div>
+            <div><span class="font-semibold text-walnut">Lead Time:</span> 2–3 Weeks (Made to Order)</div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="qv-add-cart" class="flex-1 bg-walnut hover:bg-walnut-light text-alabaster py-3 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+            Add to Cart
+          </button>
+          <a id="qv-whatsapp" href="#" target="_blank" class="flex-1 text-center border border-brass text-brass hover:bg-brass hover:text-white py-3 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+            WhatsApp Inquiry
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Showroom Booking Modal -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-alabaster max-w-lg w-full rounded-sm p-6 sm:p-8 shadow-2xl relative fade-in">
+      <button onclick="closeBookingModal()" class="absolute top-4 right-4 text-2xl text-walnut/60 hover:text-walnut leading-none">&times;</button>
+      <p class="text-xs uppercase tracking-[0.22em] text-brass font-medium mb-1">Private Experience</p>
+      <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-walnut mb-2">Book a Showroom Visit</h3>
+      <p class="text-sm text-walnut/75 mb-6">Meet our woodcraft specialists to inspect timber swatches, upholstery fabrics, and custom sizing.</p>
+      <form onsubmit="submitBooking(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-walnut/80 mb-1">Full Name</label>
+          <input required type="text" id="book-name" placeholder="e.g., Aarav Sharma" class="w-full bg-white border border-sand px-3.5 py-2.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-walnut/80 mb-1">Phone Number</label>
+            <input required type="tel" id="book-phone" placeholder="+91 98XXXXXXXX" class="w-full bg-white border border-sand px-3.5 py-2.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-walnut/80 mb-1">Preferred Date</label>
+            <input required type="date" id="book-date" class="w-full bg-white border border-sand px-3.5 py-2.5 text-sm rounded-sm focus:outline-none focus:border-brass" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-walnut/80 mb-1">Room / Requirement</label>
+          <select id="book-room" class="w-full bg-white border border-sand px-3.5 py-2.5 text-sm rounded-sm focus:outline-none focus:border-brass">
+            <option>Full Home Furnishing</option>
+            <option>Living Room Set</option>
+            <option>Bedroom Suite</option>
+            <option>Dining Table & Chairs</option>
+            <option>Custom Office / Study</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-3 text-xs uppercase tracking-wider font-medium rounded-sm transition mt-2">
+          Confirm Appointment
+        </button>
+      </form>
+      <div id="booking-confirm" class="hidden mt-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm rounded-sm">
+        Thank you! Your showroom visit request has been received. Our concierge will call you shortly to confirm.
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <div id="cart-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster z-50 shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-sand flex items-center justify-between">
+      <h3 class="font-serif text-xl font-semibold text-walnut">Your Cart</h3>
+      <button onclick="toggleCartDrawer()" class="text-2xl text-walnut/70 hover:text-walnut leading-none">&times;</button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Dynamic -->
+    </div>
+    <div class="p-5 border-t border-sand bg-cream">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm text-walnut/80 uppercase tracking-wider">Subtotal</span>
+        <span id="cart-subtotal" class="font-serif text-xl font-semibold text-walnut">₹0</span>
+      </div>
+      <button onclick="checkoutViaWhatsApp()" class="w-full bg-walnut hover:bg-walnut-light text-alabaster py-3.5 text-xs uppercase tracking-wider font-medium rounded-sm transition">
+        Complete Order on WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- Slide-out Wishlist Drawer -->
+  <div id="wishlist-backdrop" onclick="toggleWishlistDrawer()" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-alabaster z-50 shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-sand flex items-center justify-between">
+      <h3 class="font-serif text-xl font-semibold text-walnut">Saved Wishlist</h3>
+      <button onclick="toggleWishlistDrawer()" class="text-2xl text-walnut/70 hover:text-walnut leading-none">&times;</button>
+    </div>
+    <div id="wishlist-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Dynamic -->
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-walnut text-alabaster text-xs tracking-wide px-5 py-3 rounded-sm shadow-xl z-50 opacity-0 pointer-events-none transition duration-300">
+    Added to cart
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Aurelia Teakwood 3-Seater Sofa",
+        category: "Living Room",
+        wood: "Teak",
+        price: 78500,
+        dims: "215 × 88 × 82 cm",
+        img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80",
+        desc: "Handcrafted Burma teak frame with high-resilience pocket springs and stain-resistant linen-blend upholstery."
+      },
+      {
+        id: 2,
+        name: "Veda Live-Edge Dining Table",
+        category: "Dining",
+        wood: "Sheesham",
+        price: 64000,
+        dims: "180 × 95 × 76 cm (6-Seater)",
+        img: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=900&q=80",
+        desc: "Book-matched solid Sheesham slabs featuring subtle brass butterfly inlays and a matte oil finish."
+      },
+      {
+        id: 3,
+        name: "Sovereign Low-Profile King Bed",
+        category: "Bedroom",
+        wood: "Walnut",
+        price: 89000,
+        dims: "215 × 192 × 105 cm",
+        img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
+        desc: "Architectural American walnut platform bed with integrated floating nightstands and upholstered headboard."
+      },
+      {
+        id: 4,
+        name: "Atelier Executive Study Desk",
+        category: "Office",
+        wood: "Walnut",
+        price: 42500,
+        dims: "150 × 70 × 75 cm",
+        img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=900&q=80",
+        desc: "Clean-lined executive desk with concealed cable management tray and two soft-close dovetail drawers."
+      },
+      {
+        id: 5,
+        name: "Kala Fluted Sideboard Console",
+        category: "Storage",
+        wood: "Teak",
+        price: 52000,
+        dims: "165 × 45 × 80 cm",
+        img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=80",
+        desc: "Sculptural fluted teak doors finished with brushed antique brass pulls and adjustable interior shelving."
+      },
+      {
+        id: 6,
+        name: "Solstice Cane Lounge Chair",
+        category: "Living Room",
+        wood: "Oak",
+        price: 26500,
+        dims: "72 × 78 × 74 cm",
+        img: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=80",
+        desc: "Natural oak frame paired with hand-woven rattan webbing and plush removable bouclé cushions."
+      },
+      {
+        id: 7,
+        name: "Heritage 4-Door Solid Wardrobe",
+        category: "Bedroom",
+        wood: "Sheesham",
+        price: 112000,
+        dims: "200 × 60 × 215 cm",
+        img: "https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=900&q=80",
+        desc: "Floor-to-ceiling heirloom wardrobe crafted from seasoned Sheesham with cedar-lined interior drawers."
+      },
+      {
+        id: 8,
+        name: "Nordic Oak Round Dining Table",
+        category: "Dining",
+        wood: "Oak",
+        price: 48900,
+        dims: "120 cm dia × 75 cm",
+        img: "https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=900&q=80",
+        desc: "Intimate 4-seater dining table supported by a sculpted solid oak pedestal base."
+      }
+    ];
+
+    let activeCategory = 'All';
+    let cart = [];
+    let wishlist = [];
+
+    function formatINR(num) {
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function renderProducts(list) {
+      const grid = document.getElementById('product-grid');
+      const noRes = document.getElementById('no-results');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        noRes.classList.remove('hidden');
+        return;
+      }
+      noRes.classList.add('hidden');
+      grid.innerHTML = list.map(p => {
+        const isWished = wishlist.includes(p.id);
+        return `
+          <div class="bg-alabaster border border-sand rounded-sm overflow-hidden group flex flex-col shadow-sm hover:shadow-md transition">
+            <div class="relative h-64 overflow-hidden bg-cream">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <button onclick="toggleWishlist(${p.id})" aria-label="Save to wishlist"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition">
+                <svg class="w-4 h-4 ${isWished ? 'fill-brass stroke-brass' : 'fill-none stroke-walnut'}" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+              <button onclick="openQuickView(${p.id})"
+                class="absolute bottom-3 left-3 right-3 bg-walnut/90 hover:bg-walnut text-alabaster text-xs uppercase tracking-wider py-2 rounded-sm opacity-0 group-hover:opacity-100 transition duration-200">
+                Quick View
+              </button>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-brass mb-1.5">
+                  <span>${p.category}</span>
+                  <span>${p.wood}</span>
+                </div>
+                <h3 class="font-serif text-lg font-medium text-walnut leading-snug mb-2">${p.name}</h3>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-sand/70 mt-2">
+                <span class="font-semibold text-walnut">${formatINR(p.price)}</span>
+                <button onclick="addToCart(${p.id})" class="text-xs uppercase tracking-wider font-medium text-brass hover:text-walnut transition">
+                  + Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const wood = document.getElementById('wood-filter').value;
+      const sort = document.getElementById('sort-select').value;
+      const search = (document.getElementById('global-search').value || '').trim().toLowerCase();
+
+      let filtered = PRODUCTS.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchWood = wood === 'All' || p.wood === wood;
+        const matchSearch = !search || p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search) || p.wood.toLowerCase().includes(search);
+        return matchCat && matchWood && matchSearch;
+      });
+
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+      renderProducts(filtered);
+    }
+
+    function quickFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? 'cat-pill bg-walnut text-alabaster px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition'
+          : 'cat-pill bg-cream hover:bg-sand text-walnut px-4 py-1.5 text-xs uppercase tracking-wider rounded-sm transition';
+      });
+      applyFilters();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => quickFilter(btn.dataset.cat));
+    });
+
+    function toggleSearch() {
+      const bar = document.getElementById('search-bar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('global-search').focus();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('global-search').value = '';
+      applyFilters();
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...prod, qty: 1 });
+      updateCartUI();
+      showToast(`Added "${prod.name}" to cart`);
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-subtotal').textContent = formatINR(subtotal);
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-sm text-walnut/60 text-center py-12">Your cart is currently empty.</p>`;
+        return;
+      }
+      container.innerHTML = cart.map(item => `
+        <div class="flex gap-4 border-b border-sand pb-4">
+          <img src="${item.img}" alt="${item.name}" class="w-20 h-20 object-cover rounded-sm shrink-0" />
+          <div class="flex-1">
+            <h4 class="font-serif text-sm font-semibold text-walnut">${item.name}</h4>
+            <p class="text-xs text-walnut/60 mb-2">${item.wood} &bull; ${formatINR(item.price)}</p>
+            <div class="flex items-center gap-2">
+              <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 border border-sand flex items-center justify-center text-sm hover:bg-sand">-</button>
+              <span class="text-xs font-medium w-5 text-center">${item.qty}</span>
+              <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 border border-sand flex items-center justify-center text-sm hover:bg-sand">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleWishlist(id) {
+      if (wishlist.includes(id)) {
+        wishlist = wishlist.filter(w => w !== id);
+        showToast('Removed from wishlist');
+      } else {
+        wishlist.push(id);
+        showToast('Saved to wishlist');
+      }
+      document.getElementById('wishlist-count').textContent = wishlist.length;
+      applyFilters();
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-items');
+      const items = PRODUCTS.filter(p => wishlist.includes(p.id));
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-sm text-walnut/60 text-center py-12">No saved pieces yet.</p>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="flex gap-4 border-b border-sand pb-4 items-center">
+          <img src="${item.img}" alt="${item.name}" class="w-16 h-16 object-cover rounded-sm shrink-0" />
+          <div class="flex-1">
+            <h4 class="font-serif text-sm font-semibold text-walnut">${item.name}</h4>
+            <p class="text-xs text-brass">${formatINR(item.price)}</p>
+          </div>
+          <button onclick="addToCart(${item.id})" class="text-xs uppercase tracking-wider bg-walnut text-alabaster px-3 py-1.5 rounded-sm">Add</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer() {
+      document.getElementById('cart-backdrop').classList.toggle('hidden');
+      document.getElementById('cart-drawer').classList.toggle('translate-x-full');
+    }
+
+    function toggleWishlistDrawer() {
+      document.getElementById('wishlist-backdrop').classList.toggle('hidden');
+      document.getElementById('wishlist-drawer').classList.toggle('translate-x-full');
+      renderWishlist();
+    }
+
+    function checkoutViaWhatsApp() {
+      if (cart.length === 0) {
+        showToast('Add an item to your cart first');
+        return;
+      }
+      const lines = cart.map(i => `• ${i.name} (${i.qty}x) - ${formatINR(i.price * i.qty)}`).join('%0A');
+      const total = formatINR(cart.reduce((s, i) => s + i.price * i.qty, 0));
+      const url = `https://wa.me/919800000000?text=Hello%20Kapil%20Furniture!%20I%20would%20like%20to%20order:%0A${lines}%0A%0ATotal:%20${total}`;
+      window.open(url, '_blank');
+    }
+
+    function openQuickView(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      document.getElementById('qv-img').src = p.img;
+      document.getElementById('qv-category').textContent = p.category;
+      document.getElementById('qv-title').textContent = p.name;
+      document.getElementById('qv-price').textContent = formatINR(p.price);
+      document.getElementById('qv-desc').textContent = p.desc;
+      document.getElementById('qv-wood').textContent = p.wood;
+      document.getElementById('qv-dims').textContent = p.dims;
+      document.getElementById('qv-add-cart').onclick = () => { addToCart(p.id); closeQuickView(); };
+      document.getElementById('qv-whatsapp').href = `https://wa.me/919800000000?text=Hello%20Kapil%20Furniture,%20I%20am%20interested%20in%20the%20${encodeURIComponent(p.name)}%20(${formatINR(p.price)}).`;
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickView() {
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openBookingModal() {
+      document.getElementById('booking-confirm').classList.add('hidden');
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      document.getElementById('booking-confirm').classList.remove('hidden');
+      e.target.reset();
+    }
+
+    // Initialize
+    renderProducts(PRODUCTS);
+    updateCartUI();
+  </script>
+</body>
+</html>
